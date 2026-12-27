@@ -39,4 +39,4 @@ See [CITATION.cff](CITATION.cff) for citation data. OpenAI Codex and Anthropic C
 
 ## Reuse
 
-Consult the accompanying repository or archive record for the applicable terms of use. Dependencies retain their own licenses.
+The original software and its documentation are available under the [MIT License](LICENSE). Dependencies retain their own licenses.
