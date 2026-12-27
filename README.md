@@ -7,6 +7,8 @@
 
 Lean 4 formalizations for two preprints by Masahiro Kono. Version 0.19.0 combines their proofs in one Lake project.
 
+[yukicoder No. 3587 — Too Good to Swap](https://yukicoder.me/problems/no/3587) inspired this work and corresponds to the case $K = \{2\}$ in Paper I.
+
 | Preprint on Zenodo | Files | Theorem map | Standalone project |
 |---|---|---|---|
 | I. [Connectivity of words with forbidden gaps under adjacent transpositions](https://zenodo.org/records/25673533)<br>[![Paper I DOI: 10.5281/zenodo.25673533](https://zenodo.org/badge/DOI/10.5281/zenodo.25673533.svg)](https://doi.org/10.5281/zenodo.25673533) | [PDF](papers/connectivity/paper.pdf) · [TeX](papers/connectivity/main.tex) · [BibTeX](papers/connectivity/references.bib) | [25 numbered results](PAPER_I.md) (Extended column) | 0.19.0 |
