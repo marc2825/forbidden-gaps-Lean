@@ -1,11 +1,16 @@
 # Forbidden gaps in words under adjacent transpositions
 
+[![Lean 4.24.0](https://img.shields.io/badge/Lean-4.24.0-3865a3)](lean-toolchain)
+[![Mathlib v4.24.0](https://img.shields.io/badge/Mathlib-v4.24.0-397a72)](lake-manifest.json)
+[![Code: MIT](https://img.shields.io/badge/Code-MIT-22865a)](LICENSE)
+[![Papers: CC BY 4.0](https://img.shields.io/badge/Papers-CC%20BY%204.0-75549c)](papers/LICENSE.md)
+
 Lean 4 formalizations for two preprints by Masahiro Kono. Version 0.19.0 combines their proofs in one Lake project.
 
-| Preprint | Files | Theorem map | Standalone project |
+| Preprint on Zenodo | Files | Theorem map | Standalone project |
 |---|---|---|---|
-| I. Connectivity of words with forbidden gaps under adjacent transpositions | [PDF](papers/connectivity/paper.pdf) · [TeX](papers/connectivity/main.tex) · [BibTeX](papers/connectivity/references.bib) | [25 numbered results](PAPER_I.md) (Extended column) | 0.19.0 |
-| II. Distances between words with forbidden gaps under adjacent transpositions | [PDF](papers/distances/paper.pdf) · [TeX](papers/distances/main.tex) · [BibTeX](papers/distances/references.bib) | [27 numbered results and Remark 5.2](PAPER_II.md) | 0.18.0 |
+| I. [Connectivity of words with forbidden gaps under adjacent transpositions](https://zenodo.org/records/25673533)<br>[![Paper I DOI: 10.5281/zenodo.25673533](https://zenodo.org/badge/DOI/10.5281/zenodo.25673533.svg)](https://doi.org/10.5281/zenodo.25673533) | [PDF](papers/connectivity/paper.pdf) · [TeX](papers/connectivity/main.tex) · [BibTeX](papers/connectivity/references.bib) | [25 numbered results](PAPER_I.md) (Extended column) | 0.19.0 |
+| II. [Distances between words with forbidden gaps under adjacent transpositions](https://zenodo.org/records/25673927)<br>[![Paper II DOI: 10.5281/zenodo.25673927](https://zenodo.org/badge/DOI/10.5281/zenodo.25673927.svg)](https://doi.org/10.5281/zenodo.25673927) | [PDF](papers/distances/paper.pdf) · [TeX](papers/distances/main.tex) · [BibTeX](papers/distances/references.bib) | [27 numbered results and Remark 5.2](PAPER_II.md) | 0.18.0 |
 
 The two projects share proofs. The [declaration index](DECLARATIONS.md) lists 2,656 named theorems and lemmas in 405 modules, including auxiliary results. The maps above identify the exact TeX sources and any differences in proof strategy. See the [construction notes](THEOREMS.md) for details. The finite experiments are packaged separately with each paper.
 
