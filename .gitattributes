@@ -4,3 +4,6 @@
 *.toml text eol=lf
 *.json text eol=lf
 lean-toolchain text eol=lf
+papers/**/*.tex text eol=lf
+papers/**/*.bib text eol=lf
+papers/**/*.pdf binary

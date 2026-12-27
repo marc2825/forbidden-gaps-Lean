@@ -2,14 +2,27 @@
 
 Lean 4 formalizations for two preprints by Masahiro Kono. Version 0.19.0 combines their proofs in one Lake project.
 
-| Manuscript | Formal statements | Standalone project |
-|---|---|---|
-| [Connectivity of words with forbidden gaps under adjacent transpositions](PAPER_I.md) | 25 numbered results, using the **Extended** column | 0.19.0 |
-| [Distances between words with forbidden gaps under adjacent transpositions](PAPER_II.md) | 27 numbered results and the distance formulas in Remark 5.2 | 0.18.0 |
+| Preprint | Files | Theorem map | Standalone project |
+|---|---|---|---|
+| I. Connectivity of words with forbidden gaps under adjacent transpositions | [PDF](papers/connectivity/paper.pdf) · [TeX](papers/connectivity/main.tex) · [BibTeX](papers/connectivity/references.bib) | [25 numbered results](PAPER_I.md) (Extended column) | 0.19.0 |
+| II. Distances between words with forbidden gaps under adjacent transpositions | [PDF](papers/distances/paper.pdf) · [TeX](papers/distances/main.tex) · [BibTeX](papers/distances/references.bib) | [27 numbered results and Remark 5.2](PAPER_II.md) | 0.18.0 |
 
 The two projects share proofs. The [declaration index](DECLARATIONS.md) lists 2,656 named theorems and lemmas in 405 modules, including auxiliary results. The maps above identify the exact TeX sources and any differences in proof strategy. See the [construction notes](THEOREMS.md) for details. The finite experiments are packaged separately with each paper.
 
-## First checks
+## Build a paper
+
+Both preprints are version 1.0.0 (December 2026). In either `papers/connectivity/` or `papers/distances/`, run the following commands. The output is `main.pdf`. The supplied `paper.pdf` stays unchanged.
+
+```sh
+pdflatex main.tex
+bibtex main
+pdflatex main.tex
+pdflatex main.tex
+```
+
+## Check the Lean proofs
+
+Run the following commands from the repository root.
 
 The files `lean-toolchain` and `lake-manifest.json` pin Lean 4.24.0 and Mathlib v4.24.0 (commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`). Install Git, elan and Python 3.10 or later. Start in this directory with network access for the pinned packages and the Mathlib cache. Leave the manifest unchanged.
 
@@ -40,3 +53,5 @@ See [CITATION.cff](CITATION.cff) for citation data. OpenAI Codex and Anthropic C
 ## Reuse
 
 The original software and its documentation are available under the [MIT License](LICENSE). Dependencies retain their own licenses.
+
+The preprints and their LaTeX sources in [papers/](papers/) are licensed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [paper license notice](papers/LICENSE.md) for attribution and scope.

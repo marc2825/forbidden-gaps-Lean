@@ -1,0 +1,1659 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+% styles shared by Figures 1-3: one square cell per letter
+\tikzset{
+  cell/.style={draw=black!60,minimum size=0.6cm,inner sep=0pt,outer sep=0pt,font=\ttfamily\small},
+  pL/.style={cell,fill=black!72,text=white},
+  pR/.style={cell,fill=black!14},
+  po/.style={cell,text=black!45},
+  lab/.style={anchor=east,font=\small},
+  ann/.style={font=\scriptsize,inner sep=1pt},
+  br/.style={decorate,decoration={brace,mirror,amplitude=3pt}},
+  hl/.style={draw=black,line width=1.3pt},
+  mv/.style={->,>=stealth,line width=0.6pt}}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[margin=1.15in]{geometry}
+\hypersetup{pdftitle={Connectivity of words with forbidden gaps under adjacent transpositions},
+  pdfauthor={Masahiro Kono},
+  pdfkeywords={combinatorics on words, words avoiding factors, adjacent transpositions, combinatorial reconfiguration, connected components, gap constraints}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\DeclareRobustCommand{\mg}{\mathtt{L}}
+\DeclareRobustCommand{\mo}{\mathtt{o}}
+\DeclareRobustCommand{\md}{\mathtt{R}}
+\DeclareRobustCommand{\mx}{\mathtt{x}}
+\DeclareRobustCommand{\ma}{\mathtt{a}}
+\DeclareRobustCommand{\mb}{\mathtt{b}}
+\DeclareRobustCommand{\mc}{\mathtt{c}}
+\DeclareRobustCommand{\mpp}{\mathtt{p}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\G}{G}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\Iso}{\operatorname{Iso}^{+}}
+
+\title[Connectivity of words with forbidden gaps]{Connectivity of words with forbidden gaps
+under adjacent transpositions}
+\author{Masahiro Kono}
+\address{The University of Tokyo}
+\email{marckono2825@g.ecc.u-tokyo.ac.jp}
+\email{marckono2825@gmail.com}
+% \thanks{This is an extended version of the preprint with the same title. It adds
+% Proposition~\ref{prop:weak}, Example~\ref{ex:24}, Proposition~\ref{prop:shortest},
+% Section~\ref{sec:fillers}, and an extended discussion of related work; the numbering of
+% some results differs from the shorter version.}
+\date{Version 1.0.0, December 2026}
+\subjclass[2020]{Primary 68R15; Secondary 05C40, 05A15}
+\keywords{combinatorics on words, words avoiding factors, adjacent transpositions, combinatorial reconfiguration, connected components, gap constraints}
+
+\begin{document}
+
+\begin{abstract}
+Fix a set $K$ of positive integers and prescribe the multiplicities of
+$\mg$, $\mo$, and $\md$. We classify the connected components under adjacent
+transpositions of the words that avoid all factors $\mg\,\mo^k\md$ with $k\in K$;
+we call the nonnegative integers outside $K$ \emph{allowed gaps}.
+Besides the \emph{main} component, there are two possible types.
+In a \emph{wall}, the last $\mg$ precedes the first $\md$. Their gap lies in a fixed
+maximal interval of consecutive allowed gaps that excludes $0$ and contains
+at least two integers. A \emph{jam} has a frozen chain of blocks
+$\mg\,\mo^\ell\md$ separated by nonempty runs of $\mo$, with each $\ell$
+an isolated positive allowed gap ($\ell-1,\ell+1\in K$).
+Our exact count shows that the maximum number of components over all
+contents of length $n$ grows exponentially in $n$ if some positive
+allowed gap is isolated and is $O(n)$ otherwise.
+If $\mg$ and $\md$ occur $m\ge1$ times in total, the main component
+contains at least a fraction $1-1/m$ of the admissible words.
+This bound is sharp for each fixed $m\ge2$ as $K$ and the content vary.
+If the proportions of $\mg$ and $\md$ stay bounded away from zero,
+the fraction outside the main component decays exponentially in $n$.
+Full connectivity is restored by adding a single occurrence of a fourth letter
+that appears in no forbidden factor.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Motivation and the model}
+Words with the same letter multiplicities form a connected graph under
+adjacent transpositions. To compute the distance between two words, match
+the occurrences of each letter from left to right and count the pairs of
+occurrences whose relative order differs. What happens to connectivity
+when we forbid certain factors (contiguous subwords)? We answer this
+question for a family of constraints on the gaps between two letters.
+
+Let $\N=\{0,1,2,\dots\}$ and $\Sigma=\{\mg,\mo,\md\}$. For a set $K\subseteq\N$ put
+\[
+F_K=\{\mg\,\mo^{k}\md : k\in K\},\qquad A=\N\setminus K .
+\]
+A word over $\Sigma$ is \emph{$K$-admissible} if it has no factor in $F_K$.
+For $(a,b,c)\in\N^3$, let $\cV_K(a,b,c)$ consist of the $K$-admissible words
+with $a$ copies of $\mg$, $b$ of $\mo$, and $c$ of $\md$.
+We call $(a,b,c)$ the \emph{content} of such a word.
+In the graph $\G_K(a,b,c)$ on this set, two words are adjacent if one
+can be obtained from the other by swapping two distinct adjacent letters.
+Thus $\G_K(a,b,c)$ is the subgraph of $\G_\emptyset(a,b,c)$ induced by
+the admissible words. Throughout, $n=a+b+c$ and $m=a+c$.
+
+Think of $\mg$ and $\md$ as two species of particles and of $\mo$ as a vacancy.
+Particles may move into adjacent vacancies or swap with adjacent particles
+of the other species, provided the resulting word is admissible. Whenever the
+next particle after an $\mg$ is an $\md$, the number of intervening vacancies
+must lie in the set $A$ of \emph{allowed gaps}. In the one-species model
+with equal end letters, only particle--vacancy exchanges are possible
+(Proposition~\ref{prop:binary}).
+
+We classify the components for every $K$ (Theorem~\ref{thm:main} for
+$0\notin K$, Proposition~\ref{prop:zero} for $0\in K$).
+When $0\notin K$, a single occurrence of a fourth letter that appears
+in no forbidden factor restores connectivity (Theorem~\ref{thm:x}).
+
+For $n\ge2$, choose an adjacent pair of positions uniformly at random and
+swap their letters if the result is admissible. Otherwise stay put, as
+we always do for $n<2$.
+The components are the communicating classes of this symmetric Markov
+chain, so the uniform distribution on each is stationary.
+The unrestricted chain on $\mg\md$ and $\md\mg$ has period two.
+Skipping each step independently with probability $1/2$ ensures
+convergence to the uniform distribution on the starting component.
+
+In the language of Hilbert space fragmentation~\cite{SRVKP20,MBR22},
+each component is a dynamically disconnected sector. For $0\notin K$,
+the maximum number of sectors over all contents of length $n$ grows
+exponentially in $n$ if $A$ has an isolated positive gap and is $O(n)$
+otherwise (Corollary~\ref{cor:dich}).
+
+\subsection{Results}
+Unless stated otherwise, we assume $0\notin K$. Section~\ref{sec:zero}
+also considers the case $0\in K$. For $k\ge0$, we set $\binom{u}{k}=0$
+whenever $u<k$, including when $u<0$.
+
+The \emph{bands} of $A$ are its maximal intervals of consecutive integers.
+An element $\ell\in A$ is \emph{isolated} if $\{\ell\}$ is a band.
+We write $\Iso(A)$ for the set of positive isolated elements of $A$
+and $B_0$ for the band containing $0$. Fix a content $(a,b,c)$ and
+let $|u|_{\mo}$ denote the number of occurrences of $\mo$ in $u$.
+
+\begin{itemize}[leftmargin=2em, itemsep=0.5em]
+\item The \emph{wall} $\cW_B$, where $B$ is a band of $A$ with
+$|B|\ge 2$ and $0\notin B$, is the set of words
+$u\,\mg\,\mo^{z}\md\,v$ of content $(a,b,c)$ with
+$u\in\{\mg,\mo\}^*$, $v\in\{\mo,\md\}^*$ and $z\in B$.
+
+\item The \emph{jam} $\cJ(\ell,t,r,s)$ is the set of words of
+content $(a,b,c)$ of the form
+\begin{equation}\label{eq:jam}
+\begin{gathered}
+u\;\mg\,\mo^{\ell_1}\md\;\mo^{t_1}\;
+\mg\,\mo^{\ell_2}\md\;\mo^{t_2}\cdots
+\mo^{t_{h-1}}\;\mg\,\mo^{\ell_h}\md\;v,\\
+u\in\{\mg,\mo\}^*,\quad |u|_{\mo}=r,\qquad
+v\in\{\mo,\md\}^*,\quad |v|_{\mo}=s,
+\end{gathered}
+\end{equation}
+where $h\ge 1$, $\ell=(\ell_1,\dots,\ell_h)\in\Iso(A)^h$,
+$t=(t_1,\dots,t_{h-1})$ with all $t_i\ge1$, and $r,s\in\N$.
+For $h=1$ there is one block and $t$ is empty.
+\end{itemize}
+
+In a wall, no two particles of different species can be
+exchanged, while in a jam, the entire chain of blocks
+and separators is frozen.
+The following theorem gives a complete classification
+of the connected components.
+
+\begin{theorem}[Classification]\label{thm:main}
+Let $K\subseteq\{1,2,3,\dots\}$ be arbitrary and $(a,b,c)\in\N^3$. The connected components of
+$\G_K(a,b,c)$ are exactly
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item the non-empty walls $\cW_B$;
+\item the non-empty jams $\cJ(\ell,t,r,s)$;
+\item the \emph{main component} $\cM$, consisting of all admissible words
+that belong to neither a wall nor a jam.
+\end{enumerate}
+The word $m_0=\mo^b\mg^a\md^c$ belongs to $\cM$.
+Distinct parameter choices in \textup{(i)} and \textup{(ii)} that give
+nonempty sets yield distinct components.
+\end{theorem}
+
+For example, if $K=\{r\}$ with $r\ge1$, there are at most
+two components, since $\Iso(A)$ is empty and there is
+only one band not containing $0$.
+In contrast, for $K=\{2,4\}$, the allowed gap $3$ is
+isolated and gives rise to jams
+(Figure~\ref{fig:components}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.6cm,y=0.6cm]
+% the allowed gaps for K={2,4}
+\node[lab] at (-0.9,7.6) {gaps $0,1,2,\dots$};
+\foreach \g in {0,1,3,5,6,7}
+  \node[draw,circle,minimum size=0.46cm,inner sep=0pt,font=\small] at (1.1*\g,7.6) {$\g$};
+\foreach \g in {2,4} {
+  \node[font=\small,text=black!50] at (1.1*\g,7.6) {$\g$};
+  \draw[black!50] (1.1*\g-0.3,7.3) -- (1.1*\g+0.3,7.9);
+}
+\node[font=\small] at (8.7,7.6) {$\cdots$};
+\draw[br] (-0.4,7.05) -- (1.5,7.05) node[midway,below=3pt,font=\small] {$B_0$};
+\draw[br] (2.9,7.05) -- (3.7,7.05) node[midway,below=3pt,font=\small] {isolated};
+\draw[br] (5.1,7.05) -- (9.1,7.05) node[midway,below=3pt,font=\small] {band $\{5,6,\dots\}$};
+% three words of content (2,7,2)
+\node[lab] at (-0.9,5.2) {main component};
+\foreach \l [count=\i from 0] in {R,o,L,o,L,R,o,o,o,o,o}
+  \node[p\l] at (\i,5.2) {\l};
+\node[lab] at (-0.9,3.9) {wall $\cW_B$, $B=\{5,6,\dots\}$};
+\foreach \l [count=\i from 0] in {o,L,L,o,o,o,o,o,R,R,o}
+  \node[p\l] at (\i,3.9) {\l};
+\draw[br] (2.55,3.5) -- (7.45,3.5) node[midway,below=3pt,font=\small] {$z=5$};
+\node[lab] at (-0.9,2.0) {jam $\cJ((3,3),(1),0,0)$};
+\foreach \l [count=\i from 0] in {L,o,o,o,R,o,L,o,o,o,R}
+  \node[p\l] at (\i,2.0) {\l};
+\draw[br] (0.55,1.6) -- (3.45,1.6) node[midway,below=3pt,font=\small] {$\ell_1=3$};
+\draw[br] (4.55,1.6) -- (5.45,1.6) node[midway,below=3pt,font=\small] {$t_1=1$};
+\draw[br] (6.55,1.6) -- (9.45,1.6) node[midway,below=3pt,font=\small] {$\ell_2=3$};
+\end{tikzpicture}
+\caption{The bands of $A$ for $K=\{2,4\}$ (top) and representatives of
+three of the eight components of $\G_K(2,7,2)$ (below).
+The bands are $B_0=\{0,1\}$, $\{3\}$, and $\{5,6,\dots\}$.
+In the wall shown, $5\le z\le7$. The jam $\cJ((3,3),(1),0,0)$
+consists of a single word because swapping any two distinct adjacent
+letters creates a forbidden gap of size $2$ or $4$.}
+\label{fig:components}
+\end{figure}
+
+
+Theorem~\ref{thm:main} makes the number of components explicit. Let $\beta(b)$ be the number of bands $B$ of
+$A$ with $|B|\ge 2$ and $1\le\min B\le b$, and let $L(y)=\sum_{\ell\in\Iso(A)}y^{\ell}$.
+
+\begin{corollary}[Number of components]\label{cor:count}
+Let $N_K(a,b,c)$ be the number of components of $\G_K(a,b,c)$. If $ac=0$ then $N_K(a,b,c)=1$,
+and if $a,c\ge 1$ then
+\[
+N_K(a,b,c)=1+\beta(b)+\sum_{h=1}^{\min(a,c)}\,[y^{b}]\;\frac{L(y)^{h}\,y^{h-1}}{(1-y)^{h+1}} .
+\]
+In particular, if $\Iso(A)=\{\ell\}$ and $a,c\ge1$, then
+$N_K(a,b,c)=1+\beta(b)+\sum_{h=1}^{\min(a,c)}\binom{b-h\ell+1}{h}$. Moreover
+\begin{equation}\label{eq:gf}
+\sum_{a,b,c\ge 0}N_K(a,b,c)\,x^{a+b+c}
+=\frac{1}{(1-x)^3}+\frac{x^{2}}{(1-x)^{3}}\sum_{B}x^{\min B}
++\frac{1}{x(1-x)^{3}}\cdot\frac{q(x)}{1-q(x)},
+\end{equation}
+where $q(x)=x^{3}L(x)/(1-x)$ and $B$ ranges over the bands of $A$ with $|B|\ge 2$ and
+$0\notin B$.
+\end{corollary}
+
+\begin{corollary}[Bounded, linearly bounded or exponential]\label{cor:dich}\leavevmode
+Let $c_n=\sum_{a+b+c=n}N_K(a,b,c)$ be the number of components of the graph on all admissible
+words of length $n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\Iso(A)=\emptyset$, then $N_K(a,b,c)=1+\beta(b)\le 1+(b+1)/3$ for $a,c\ge1$, and
+$c_n=O(n^3)$. In this case $N_K$ is bounded independently of the content if and only if $A$ has
+finitely many bands, and then its maximum is the number of bands of $A$.
+\item If $\ell\in\Iso(A)$, then $N_K(h,(\ell+2)h-1,h)\ge\binom{2h}{h}$ for all $h\ge 1$. More
+precisely, $c_n\sim C\rho^{-n}$, where $\rho$ is the unique root of
+$x^{3}L(x)=1-x$ in the interval $(0,1)$ and $C=1/\bigl(\rho^{2}(1-\rho)^{2}f'(\rho)\bigr)$ with
+$f(x)=x+x^{3}L(x)$.
+\end{enumerate}
+Suppose first that $K$ is finite. The numbers $N_K(a,b,c)$ are uniformly bounded over all
+contents if and only if $A$ has no isolated positive element, that is,
+if and only if no $\ell\ge2$ satisfies $\ell\notin K$ and
+$\ell-1,\ell+1\in K$. If such an $\ell$ exists, the maximum over all
+contents of length $n$ grows exponentially in $n$.
+
+For infinite $K$, intermediate growth is possible. For example, when
+$K=\{3,6,9,\dots\}$, the numbers $N_K(a,b,c)$ are unbounded but never
+exceed $1+(b+1)/3$. The sum $c_n$ is always at least $\binom{n+2}{2}$,
+the number of contents of length $n$.
+\end{corollary}
+
+For instance, for $K=\{2,4\}$ the number $\rho$ is the root of $x^6+x=1$ in $(0,1)$, and
+$\rho^{-1}=1.28519\ldots$.
+
+Next, let $\mx$ be a fourth letter. A word over $\{\mg,\mo,\md,\mx\}$ is $K$-admissible if it has no
+factor in $F_K$, and $\G^{\mx}_K(a,b,c,e)$ denotes the adjacent-transposition graph on the
+admissible words with $a,b,c,e$ occurrences of $\mg,\mo,\md,\mx$.
+
+\begin{theorem}[One neutral letter suffices]\label{thm:x}
+If $0\notin K$ and $e\ge 1$, then $\G^{\mx}_K(a,b,c,e)$ is connected. If $0\in K$ and
+$a,c,e\ge 1$, it is disconnected.
+\end{theorem}
+
+Given Theorem~\ref{thm:main} the proof is short: a letter $\mx$ placed inside a block
+$\mg\,\mo^{z}\md$ allows the $z$ letters $\mo$ to leave it, which opens a wall or the first block
+of a jam (Section~\ref{sec:x}).
+
+How large are the components? For a sequence of contents, consider the
+fraction of admissible words in the largest sector~\cite{SRVKP20,KHN20,MBR22}. This fraction tends
+to zero in \emph{strong} fragmentation and to one in \emph{weak}
+fragmentation~\cite{SRVKP20,MKH20}. The next result
+shows that the main component alone accounts for almost all admissible
+words whenever both particle densities stay bounded away from zero.
+
+\begin{proposition}[The main component dominates]\label{prop:weak}
+For all $K\subseteq\{1,2,\dots\}$, all $(a,b,c)$ and all $0\le j\le\min(a,c)$,
+\[
+|\cV_K(a,b,c)\setminus\cM|\le\min(a,c)\binom{n}{b},\qquad
+|\cM|\ge\binom{a}{j}\binom{c}{j}\binom{n-j}{b}.
+\]
+Consequently, if $a,c\ge\delta n$ for some $\delta>0$, then
+$|\cV_K(a,b,c)\setminus\cM|\le 2n\,2^{-\delta^{3/2}n}\,|\cM|$.
+\end{proposition}
+
+We can also bound the fraction outside the main component without
+any density assumptions. The bound is uniform in $K$ and sharp for
+each fixed $m\ge2$.
+
+\begin{theorem}[The main component is large]\label{thm:mass}
+For every $K\subseteq\N\setminus\{0\}$ and every content $(a,b,c)$ with $a,c\ge1$,
+\[
+\frac{|\cV_K(a,b,c)\setminus\cM|}{|\cV_K(a,b,c)|}\le\frac{1}{\max\{m,ac\}} .
+\]
+For each $m\ge2$, the supremum of the left-hand side over all sets $K$ and all contents with
+$a+c=m$ is $1/m$; it is approached for $K=\{1\}$, $a=1$ and $b\to\infty$.
+\end{theorem}
+
+If $ac=0$ there are no bonds, and $\G_K(a,b,c)$ is connected. Corollary~\ref{cor:mass}
+characterizes the sequences of contents along which the fraction in Theorem~\ref{thm:mass}
+tends to~$0$.
+
+
+\subsection{The role of the hypotheses}\label{sec:hyp}
+When the forbidden factors have equal end letters, as in $\ma\,\mb^k\ma$,
+only particle--vacancy exchanges are possible. An elementary invariant
+determines the components, whose number is unbounded even for $K=\{2\}$
+(Proposition~\ref{prop:binary}). In the original model, forbidding
+$\mg\md$ also prevents particles from exchanging places
+(Proposition~\ref{prop:zero}).
+
+For $0\notin K$ and equal end letters, the graph is connected
+for every content containing a neutral letter if and only if $A$ has no
+isolated element (Proposition~\ref{prop:eqneutral}).
+Theorem~\ref{thm:eqexact} decides connectivity for each such content.
+Proposition~\ref{prop:shortest} gives the shortest counterexamples
+when they exist.
+
+When a gap can contain either of two filler letters and only its length matters,
+Proposition~\ref{prop:fillers} extends Theorem~\ref{thm:main}
+by recording the filler counts in each chamber of a jam.
+
+For several species, the constrained ordered pairs form a digraph.
+Theorem~\ref{thm:neutral-walk} characterizes the digraphs for which a neutral
+letter restores connectivity for every choice of allowed gap sets containing
+$0$ and every content containing a neutral letter. These are precisely
+the digraphs with no directed walk of length three.
+The single arc $(\mg,\md)$ admits no such walk, whereas the loop $(\ma,\ma)$ does.
+
+Except for the model with two filler letters, these models fit the
+framework of Section~\ref{sec:prelim}.
+Proposition~\ref{prop:slides} characterizes reachability by \emph{slides},
+which exchange a particle and a vacancy. The difficulty lies in \emph{flips},
+which exchange two particles. When both orders of a pair of species are
+constrained, Proposition~\ref{prop:twosided} classifies the components if
+neither allowed gap set has an isolated element.
+The general case remains open (Question~\ref{q:twosided}).
+
+\subsection{Related work}\label{sec:related}
+\emph{Reconfiguration.} Fuchs, Saito, Suga, Suzuki, and Tamura~\cite{FSSST25}
+study swaps of colors along edges that preserve proper colorings.
+On a path, proper $k$-colorings are words avoiding $11,22,\dots,kk$.
+They prove $\mathsf{PSPACE}$-completeness on general graphs for $k\ge3$.
+For paths with $k=3$, a contraction of the color sequence yields
+a linear-time reachability algorithm~\cite[full version, Section~4.1]{FSSST25}.
+Here we constrain one ordered pair at prescribed gaps
+and classify the components for every choice of gaps.
+
+In colored token swapping~\cite{YHKKOSUU18}, every arrangement is legal.
+In the friends-and-strangers model of Defant and Kravitz~\cite{DK21},
+a fixed graph $Y$ specifies which pairs of tokens can swap.
+The components of $\mathsf{FS}(\mathrm{Path}_n,Y)$ correspond to
+acyclic orientations of the complement of $Y$.
+Milojevi\'c~\cite[Theorem~5.2]{Mil23} extended the model to tokens with
+multiplicities. On a path, equivalence classes of acyclic orientations
+of an auxiliary graph describe the components. In both versions of
+the friends-and-strangers model, the two tokens determine whether
+an adjacent swap is legal. In our model the surrounding word matters.
+For $K=\{1\}$, swapping $\md$ and $\mo$ takes $\md\mo\mg$ to $\mo\md\mg$,
+but the same swap in $\mg\md\mo$ creates a forbidden factor.
+
+Wrochna~\cite{Wro18} proved $\mathsf{PSPACE}$-completeness for single-letter
+changes even with a fixed constraint on consecutive letters.
+We know of no analogous result for content-preserving transpositions on
+words. For permutations, equivalence classes under transpositions allowed
+only in a prescribed local context were enumerated in~\cite{LPRW12}.
+
+\smallskip
+\emph{Gap constraints for one species.} In an $S$-gap shift~\cite{DJ12,LM95},
+the number of zeros between consecutive ones belongs to $S$.
+An interval $S=[d,k]$ gives the runlength-limited condition.
+For finite nonempty $S$, a finite factor of a point in the shift has
+initial and final runs of zeros of length at most $\max S$.
+Our model leaves both runs unrestricted. For example, when $S=\{1\}$,
+the word $0001$ is admissible here but cannot occur in the shift.
+
+In shift-correcting codes, a peak shift transfers a unit between
+adjacent run lengths~\cite{LV93}. The distance between words of equal
+weight is measured by the Manhattan distance between the position
+vectors of their ones~\cite{Kov19}. Within a slide class, single shifts
+through admissible words attain this distance (Lemma~\ref{lem:loads}
+and Proposition~\ref{prop:slides}). We claim no novelty for this observation.
+
+The connectivity assertion of Lemma~\ref{lem:loads} also follows from
+the distributive lattice of $\Delta$-bonds of Felsner and
+Knauer~\cite[Theorem~6]{FK09}. On a directed cycle with arcs $e_0,\dots,e_m$,
+give $e_i$ the value $z_i$ and the bounds in $I_i$, capped at $b$.
+Fix the sum around the cycle at $b$ and never push the vertex between
+$e_m$ and $e_0$. When no arc is rigid, which is the case whenever the set $Z$ of
+Lemma~\ref{lem:loads} has at least two elements, the cover relations correspond
+to pushes at the other vertices, hence to unit transfers between
+neighboring coordinates. This argument applies to slides.
+For $S=\{1,2,3,\dots\}$, the ones form an independent set on a path and
+$10\leftrightarrow01$ is a token slide. Reachability under token slides
+is understood on all trees~\cite{DDFHIOOUY15}.
+
+\smallskip
+\emph{Factor-avoiding subgraphs.} Generalized Fibonacci cubes are the
+subgraphs of hypercubes induced by words avoiding a given factor~\cite{IKR12}.
+Isometry has also been studied for an edit distance allowing both replacements
+and adjacent swaps~\cite{ACFGMM25}. For Hamming graphs, Manuel and
+von Haeseler~\cite{MvH20} studied connectivity under taboo constraints.
+These moves can change the content, so the results do not directly
+settle connectivity or isometry for a fixed content.
+
+For permutations, the subgraph of the permutohedron induced by
+$213$-avoiding permutations is known to fail isometry~\cite{Epp13}.
+For the unrestricted graph $\G_\emptyset$, see the survey of Gray
+codes~\cite{Mue23} and the preprint~\cite{Ver26} announcing a proof of
+Lehmer's conjecture for neighbor-swap graphs.
+
+\smallskip
+\emph{Physics and probability.} In deposition--evaporation models, an
+irreducible string labels each dynamically disconnected sector~\cite{BD94,DB93}.
+Such decompositions are now studied under the name Hilbert space
+fragmentation~\cite{KHN20,MBR22,SRVKP20}. For invariants that label
+the sectors, see~\cite{RSVKP20}. Our normal form~\eqref{eq:jam} plays
+a role similar to that of an irreducible string.
+
+In the $t$--$J_z$ chain surveyed in~\cite{MBR22}, two species of
+particles hop into vacancies and cannot pass one another.
+The same mechanism preserves particle order in Proposition~\ref{prop:zero}.
+When $0\notin K$, particles can change order in the main component
+if both species are present, while walls and jams prevent such exchanges.
+A related example of frozen particles occurs in models of nearest-neighbor
+hopping under a hard-core constraint~\cite{KWBP23}.
+
+Adding degrees of freedom can restore ergodicity~\cite{BGKL24}.
+Theorem~\ref{thm:x} gives an example in which a single neutral letter
+suffices. In the one-dimensional kinetically constrained lattice gases
+studied in~\cite{Sha26}, all configurations are legal and the rules
+restrict exchanges. Here the forbidden factors restrict the configurations.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} introduces the gap representation and analyzes slides.
+Section~\ref{sec:proof} proves Theorem~\ref{thm:main}.
+Section~\ref{sec:count} counts the components and bounds their sizes.
+Section~\ref{sec:x} studies neutral letters, and Section~\ref{sec:zero}
+examines the hypotheses. Appendix~\ref{sec:comp} summarizes the computational
+checks. No proof depends on them.
+
+\section{Gaps, slides and flips}\label{sec:prelim}
+
+\subsection{Words with constrained gaps}\label{sec:setting}
+
+Let $P$ be a finite set of
+letters, the \emph{species}, let $\mo\notin P$ be an additional letter, let $C\subseteq P\times P$
+be a set of ordered pairs, and for each $(p,q)\in C$, let $A_{pq}\subseteq\N$ be a set of
+\emph{allowed gaps}. Every word $w$ over $P\cup\{\mo\}$ can be written uniquely as
+\[
+w=\mo^{z_0}x_1\mo^{z_1}x_2\cdots x_m\mo^{z_m},\qquad x_i\in P,\ z_i\in\N .
+\]
+We call $x=x_1\cdots x_m$ the \emph{skeleton} and $z=(z_0,\dots,z_m)$ the \emph{gap vector} of
+$w$. An index $i\in\{1,\dots,m-1\}$ is a \emph{bond} of $w$ if $(x_i,x_{i+1})\in C$; all other
+indices in $\{0,\dots,m\}$ are \emph{free}. The word $w$ is \emph{admissible} if
+\begin{equation}\label{eq:adm}
+z_i\in A_{x_ix_{i+1}}\quad\text{for every bond }i .
+\end{equation}
+The model of the introduction is the case $P=\{\mg,\md\}$, $C=\{(\mg,\md)\}$ and
+$A_{\mg\md}=A=\N\setminus K$: the bonds are the indices $i$ with $x_ix_{i+1}=\mg\md$, and
+``admissible'' means $K$-admissible.
+
+The \emph{bands} of a subset of $\N$ are its maximal subsets of consecutive integers. For a bond
+$i$ of an admissible word, the band of $A_{x_ix_{i+1}}$ containing $z_i$ is called the \emph{band
+of the bond}; the bond is \emph{tight} if its band is $\{z_i\}$ and \emph{loose} otherwise. Let
+$\tau_1<\dots<\tau_h$ be the tight bonds of an admissible word $w$. The nonempty integer intervals
+among
+\[
+[0,\tau_1-1],\ [\tau_1+1,\tau_2-1],\ \dots,\ [\tau_h+1,m]
+\]
+(the single interval $[0,m]$ if $h=0$) are the \emph{compartments} of $w$.
+Figure~\ref{fig:decomp} illustrates these notions.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.6cm,y=0.6cm]
+% the word o L ooo R o L o R R oo L o for K={2,4}
+\node[lab] at (-0.9,0) {word $w$};
+\foreach \l [count=\i from 0] in {o,L,o,o,o,R,o,L,o,R,R,o,o,L,o}
+  \node[p\l] at (\i,0) {\l};
+% skeleton
+\node[lab] at (-0.9,0.9) {skeleton $x$};
+\foreach \p/\k in {1/1,5/2,7/3,9/4,10/5,13/6}
+  \node[ann] at (\p,0.9) {$x_{\k}$};
+% bonds
+\node[lab] at (-0.9,1.75) {bonds};
+\draw[line width=1.2pt] (1,1.35) -- (1,1.75) -- (5,1.75) -- (5,1.35);
+\node[ann,above=1pt] at (3,1.75) {tight, band $\{3\}$};
+\draw[densely dashed,line width=0.7pt] (7,1.35) -- (7,1.75) -- (9,1.75) -- (9,1.35);
+\node[ann,above=1pt] at (8,1.75) {loose, band $\{0,1\}$};
+% gap vector
+\node[lab] at (-0.9,-1.05) {gap vector $z$};
+\foreach \s/\e in {0/0,2/4,6/6,8/8,11/12,14/14}
+  \draw[br] (\s-0.42,-0.42) -- (\e+0.42,-0.42);
+\draw (9.5,-0.38) -- (9.5,-0.68);
+\foreach \p/\k/\v in {0/0/1,3/1/3,6/2/1,8/3/1,9.5/4/0,11.5/5/2,14/6/1}
+  \node[ann] at (\p,-1.05) {$z_{\k}{=}\v$};
+% compartments
+\node[lab] at (-0.9,-2.0) {compartments};
+\draw (-0.42,-1.6) -- (-0.42,-2.0) -- (0.42,-2.0) -- (0.42,-1.6);
+\node[ann,below=1pt] at (0,-2.0) {$[0,0]$};
+\draw (5.58,-1.6) -- (5.58,-2.0) -- (14.42,-2.0) -- (14.42,-1.6);
+\node[ann,below=1pt] at (10,-2.0) {$[2,6]$};
+\end{tikzpicture}
+\caption{The notions of this section illustrated for $K=\{2,4\}$ (where the bands of $A$ are
+$\{0,1\}$, $\{3\}$, and $\{5,6,\dots\}$) and a word $w$ of content $(3,9,3)$. The bonds are
+indices $1$ and $3$, where an $\mg$ is followed by an $\md$ as the next particle. Bond $1$ is
+tight because its gap $3$ is isolated, whereas bond $3$ is loose. All other indices are free; for
+instance, $z_5=2$ is unconstrained because $x_5x_6=\md\mg$. The tight bond separates the
+compartments $[0,0]$ and $[2,6]$. By Proposition~\ref{prop:slides}, the words reachable from $w$ by
+admissible slides are the $91$ words with the same skeleton satisfying $z_0=1$, $z_1=3$,
+$z_3\in\{0,1\}$ and $z_2+\dots+z_6=5$.}
+\label{fig:decomp}
+\end{figure}
+
+Fix a \emph{content}, that is, the number of occurrences of each letter. We consider the graph on
+the admissible words of this content in which two words are adjacent if they differ by exchanging
+two neighboring distinct letters, and we write $d$ for its distance. Let
+$d_\emptyset$ be the distance in the graph on all words of this content (the case
+$C=\emptyset$). Recall that $d_\emptyset(w,w')$ is the number of inversions between $w$ and $w'$
+when equal letters are matched in order: an adjacent transposition changes this number by one,
+and if $w\ne w'$, then some pair of neighboring letters of $w$ forms an inversion. An edge at $w$
+is of one of two types:
+\begin{itemize}[leftmargin=2em]
+\item a \emph{slide} at $i\in\{1,\dots,m\}$: the letter $x_i$ is exchanged with a neighboring
+$\mo$; the skeleton is unchanged, and $(z_{i-1},z_i)$ becomes $(z_{i-1}-1,z_i+1)$ or
+$(z_{i-1}+1,z_i-1)$;
+\item a \emph{flip} at $i\in\{1,\dots,m-1\}$ (possible when $z_i=0$ and $x_i\ne x_{i+1}$): the
+letters $x_i,x_{i+1}$ are exchanged, and the gap vector is unchanged.
+\end{itemize}
+A slide or flip is \emph{admissible} if it leads from an admissible word to an admissible word.
+For two words $w,w'$ with the same skeleton and gap vectors $z,z'$, the inversions are the pairs
+consisting of a letter $\mo$ and a letter $x_i$ that appear in different orders in $w$ and $w'$,
+whence
+\begin{equation}\label{eq:d0}
+d_\emptyset(w,w')=\sum_{i=0}^{m-1}|D_i|,\qquad D_i=\sum_{j\le i}(z_j-z'_j),
+\end{equation}
+because $|D_{i-1}|$ is the number of letters $\mo$ lying on different sides of $x_i$ in $w$ and
+$w'$.
+
+\subsection{Slides}
+Slides can be understood completely. The following lemma is elementary. Its connectivity assertion is a
+special case of known results on lattices of $\Delta$-bonds~\cite{FK09}. For a single species,
+it says that peak shifts through constrained words realize the Manhattan distance of the
+coding literature (see Section~\ref{sec:related}).
+
+\begin{lemma}[Loads on a path]\label{lem:loads}
+Let $I_0,\dots,I_m$ be sets of consecutive nonnegative integers, finite or infinite, each with
+at least two elements, let $b\in\N$, and let $Z$ be the set of all $z\in I_0\times\dots\times
+I_m$ with $z_0+\dots+z_m=b$. Call two elements of $Z$ adjacent if one is obtained from the other by
+decreasing one coordinate by one and increasing a neighboring coordinate by one. If $Z$ is
+nonempty, then the graph $Z$ is connected, and the distance between any two of its elements $z$
+and $z'$ is
+\[
+\sum_{i=0}^{m-1}|D_i|,\qquad D_i=\sum_{j\le i}(z_j-z'_j).
+\]
+\end{lemma}
+\begin{proof}
+A move changes one prefix difference by one unit, so the displayed sum is a lower bound.
+If $z\ne z'$, take the first $i$ with $D_i\ne0$. Then $i<m$, since $D_m=0$.
+Suppose $D_i>0$. Coordinate $i$ can donate a unit because $z_i>z'_i$.
+Choose the first $j\ge i$ such that coordinate $j+1$ can receive one.
+Such a $j$ exists, for otherwise $z_k\ge z'_k$ for every $k>i$, contradicting $D_m=0$.
+Coordinates $i+1,\dots,j$ are at their upper endpoints. Each can donate a unit
+because its interval has at least two elements. Thus $D_j\ge D_i>0$ and a transfer
+from $j$ to $j+1$ decreases the sum by one.
+If $D_i<0$, choose the first $j\ge i$ for which $j+1$ can donate.
+Now the intervening coordinates are at their lower endpoints,
+$D_j\le D_i<0$, and a transfer from $j+1$ to $j$ works.
+Iterating gives the claimed distance.
+\end{proof}
+
+\begin{proposition}[Slide classes]\label{prop:slides}
+In the setting of Section~\ref{sec:setting}, let $w$ and $w'$ be admissible words of the same
+content. Then $w'$ can be reached from $w$ by admissible slides if and only if $w$ and $w'$ have
+the same skeleton, the same band at every bond, and the same sum of gaps over every compartment.
+In this case $w'$ can be reached from $w$ by $d_\emptyset(w,w')$ admissible slides; in
+particular, $d(w,w')=d_\emptyset(w,w')$.
+\end{proposition}
+\begin{proof}
+A slide changes two adjacent gaps by one in opposite directions.
+No bond can change bands, and neither affected index can be tight.
+Thus both belong to one compartment, whose total load is preserved.
+
+Conversely, matching bands fix the tight gaps and hence the compartments.
+On a compartment $[p,q]$, give each loose bond its band as interval
+and every free index the interval $\N$. Lemma~\ref{lem:loads} applies
+at the common load. Its moves are slides at $x_{p+1},\ldots,x_q$.
+The prefix differences there are precisely $D_p,\ldots,D_{q-1}$ of~\eqref{eq:d0},
+as the preceding compartments have equal totals and the tight gaps agree.
+At a tight bond or the end of a compartment $D_i=0$. Adding the lengths
+over the compartments gives $d_\emptyset(w,w')$, a lower bound even for
+paths that also use flips.
+\end{proof}
+
+\begin{corollary}[Transport]\label{lem:transport}
+Let $w$ be an admissible word and let $i\ne j$ be free indices in the same compartment with
+$z_i\ge1$. Then admissible slides connect $w$ to the word with the same skeleton whose gap vector
+is obtained from $z$ by decreasing $z_i$ by one and increasing $z_j$ by one.
+\end{corollary}
+\begin{proof}
+The resulting word is admissible, since the gaps at all bonds are unchanged, and it satisfies the
+conditions of Proposition~\ref{prop:slides}.
+\end{proof}
+
+\subsection{Flips}
+From now until the end of Section~\ref{sec:count}, we consider the model of the introduction and assume
+$0\notin K$. Thus the bonds of a word are the indices $i$ with $x_ix_{i+1}=\mg\md$. Two consecutive
+indices are never both bonds, and $0$ and $m$ are free; consequently, the smallest and largest
+elements of every compartment are free indices.
+Note that $0$ is isolated in $A$ if and only if $1\in K$.
+
+\begin{lemma}\label{lem:flip}
+Let $w$ be an admissible word.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A flip at $i$ that turns $x_ix_{i+1}=\md\mg$ into $\mg\md$ is always admissible.
+\item A flip at $i$ that turns $\mg\md$ into $\md\mg$ is admissible if and only if
+\textup{(}$x_{i-1}=\mg\Rightarrow z_{i-1}\in A$\textup{)} and
+\textup{(}$x_{i+2}=\md\Rightarrow z_{i+1}\in A$\textup{)}, where a condition on a nonexistent
+letter is vacuous.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(Part~(b) does not need the standing assumption $0\notin K$: since $w$ contains the factor
+$\mg\md$, its admissibility already implies $0\notin K$.)
+Only indices $i-1,i,i+1$ can change status. After a flip $\md\mg\to\mg\md$, index $i$
+becomes a bond with gap $0\in A$, while $i\pm1$ are not bonds because $x_i=\mg$ and $x_{i+1}=\md$
+afterward. After a flip $\mg\md\to\md\mg$, index $i$ becomes free, $i-1$ is a bond if and only if
+$x_{i-1}=\mg$, and $i+1$ is a bond if and only if $x_{i+2}=\md$. Both follow from~\eqref{eq:adm}.
+\end{proof}
+
+Let $\inv(w)$ denote the number of pairs $i<j$ with $x_i=\md$ and $x_j=\mg$; slides preserve $\inv$,
+whereas each flip changes it by $\pm1$. Let $\sigma(w)$ be the word obtained from $w$ by reversing
+it and exchanging the letters $\mg$ and $\md$. For any $K$, $\sigma$ fixes each forbidden factor
+and induces a graph isomorphism $\G_K(a,b,c)\to\G_K(c,b,a)$ preserving $\inv$.
+It reverses the order of the bonds and their gaps. For $0\notin K$, it also
+maps walls to walls and jams to jams.
+
+\section{Proof of the classification}\label{sec:proof}
+
+Throughout this section, $0\notin K$ and $(a,b,c)$ is fixed.
+
+\subsection{Walls and jams are components}
+
+\begin{lemma}\label{lem:closed}
+Every nonempty wall and every nonempty jam is a connected component of $\G_K(a,b,c)$; no flip
+is admissible at any of its words. The wall $\cW_B$ is nonempty if and only if $a,c\ge1$ and
+$\min B\le b$, and the jam $\cJ(\ell,t,r,s)$ with $h$ blocks is nonempty if and only if
+$h\le\min(a,c)$ and $r+s+\sum_i\ell_i+\sum_it_i=b$. For a nonempty wall and a nonempty jam,
+\begin{gather*}
+|\cW_B|=\binom{b-\min B+m}{m}-\binom{b-\max B-1+m}{m},\\
+|\cJ(\ell,t,r,s)|=\binom{a-h+r}{r}\binom{c-h+s}{s},
+\end{gather*}
+where the second binomial coefficient in the first formula is $0$ if $B$ is infinite.
+\end{lemma}
+\begin{proof}
+The conditions for nonemptiness follow by counting the particles and vacancies
+required by the displayed forms in Section~1. In a wall the skeleton is $\mg^a\md^c$.
+Its sole bond, at $a$, is loose, and its gap lies in $B$. Thus the wall is one slide
+class by Proposition~\ref{prop:slides}. Its size counts gap vectors with $z_a\ge\min B$,
+excluding those with $z_a>\max B$ when $B$ is finite.
+
+For a jam put $p=a-h$. The skeleton is $\mg^p(\mg\md)^h\md^{c-h}$. The tight bonds
+$p+2k-1$ have gaps $\ell_k$, and the intervening singleton compartments have loads
+$t_k$. The two outer compartments $[0,p]$ and $[p+2h,m]$ have loads $r,s$.
+These data specify one slide class. Distributing the two outer loads independently
+gives the stated product. In both cases every change of species in the skeleton
+has positive gap. No flip can leave the class, so it is a component.
+\end{proof}
+
+The parameters of a wall or jam can be read off from any of its words, so walls and jams with
+distinct parameters are disjoint; moreover, a wall cannot coincide with a jam because its bond is
+loose. The word $m_0=\mo^b\mg^a\md^c$ lies in neither a wall nor a jam, since its only possible
+bond has gap~$0$.
+
+\subsection{Reduction to terminal words}
+A \emph{descent} of $w$ is an index $j\in\{1,\dots,m-1\}$ with $x_jx_{j+1}=\md\mg$; every descent
+is a free index. We call an admissible word \emph{terminal} if it has no descent $j$ such that
+$z_j=0$ or such that the compartment containing $j$ contains a free index other than~$j$.
+
+\begin{lemma}\label{lem:reduce}
+Every admissible word $w$ is connected in $\G_K(a,b,c)$ to a terminal word $w'$ with
+$\inv(w')\le\inv(w)$.
+\end{lemma}
+\begin{proof}
+If $w$ is not terminal, choose a descent $j$ violating terminality. If $z_j>0$, let $j'\ne j$ be
+another free index in the compartment of $j$; by Corollary~\ref{lem:transport}, we transport all
+$z_j$ letters $\mo$ from $j$ to $j'$. Now $z_j=0$, so the flip $\md\mg\to\mg\md$ at $j$ is
+admissible by Lemma~\ref{lem:flip}(a) and decreases $\inv$ by one. Repeating this step produces
+the desired terminal word.
+\end{proof}
+
+\begin{lemma}[Shape of terminal words]\label{lem:terminal}
+Let $w$ be terminal with tight bonds $\tau_1<\dots<\tau_h$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $h=0$, then the skeleton of $w$ is $\mg^a\md^c$.
+\item If $h\ge1$, then the skeleton of $w$ is $\mg^{p}(\mg\md)^h\md^{q}$ with $p=\tau_1-1$ and
+$q=m-\tau_h-1$, the bonds of $w$ are exactly $\tau_k=p+2k-1$ $(1\le k\le h)$, and $z_{\tau_k+1}\ge 1$ for
+$1\le k<h$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) The only compartment is $[0,m]$. Any descent $j\ge1$ would share this compartment with the
+free index $0\ne j$, contradicting terminality. Hence the skeleton has no factor $\md\mg$ and must
+therefore be $\mg^a\md^c$.
+
+(ii) Any descent in the first compartment $[0,\tau_1-1]$ would share it with the free index $0$;
+hence $x_1\cdots x_{\tau_1}$ has no factor $\md\mg$, and since $x_{\tau_1}=\mg$, we obtain
+$x_1\cdots x_{\tau_1}=\mg^{\tau_1}$. Symmetrically, $x_{\tau_h+1}\cdots x_m=\md^{m-\tau_h}$. Now
+let $1\le k<h$. Since $x_{\tau_k+1}=\md$ and $x_{\tau_{k+1}}=\mg$, the compartment
+$[\tau_k+1,\tau_{k+1}-1]$ contains a descent $j$. By terminality, $z_j\ge1$ and $j$ is the only
+free index in this compartment. Since both endpoints of a compartment are free,
+$\tau_k+1=j=\tau_{k+1}-1$. This determines the skeleton, and its bonds are precisely the indices
+$\tau_k$.
+\end{proof}
+
+\subsection{The main component}
+
+\begin{lemma}\label{lem:mainstep}
+Let $w$ be a terminal word that lies in no wall and no jam. Then $w$ is connected either to $m_0$ or
+to an admissible word $w''$ with $\inv(w'')<\inv(w)$.
+\end{lemma}
+\begin{proof}
+We apply Lemma~\ref{lem:terminal}.
+
+\emph{Case 1: $w$ has no tight bond.} The skeleton is $\mg^a\md^c$. If $ac=0$, there is
+no bond, so all letters $\mo$ can be transported to index $0$, yielding $m_0$. Otherwise, bond $a$
+is loose, and its band contains $0$ because $w$ lies in no wall. By Proposition~\ref{prop:slides},
+$w$ is connected to the word with the same skeleton and gap vector $(b,0,\dots,0)$, which is $m_0$.
+
+\emph{Case 2: $w$ has tight bonds $\tau_1<\dots<\tau_h$ with $h\ge 1$.} If all of them had positive
+gaps, then $w$ would be of the form~\eqref{eq:jam} with blocks $\ell_k=z_{\tau_k}$, separators
+$z_{\tau_k+1}$ $(k<h)$, $r=z_0+\dots+z_p$ and $s=z_{\tau_h+1}+\dots+z_m$, so $w$ would lie in a
+jam. Hence some tight bond has gap $0$; in particular, $0$ is isolated, that is, $1\in K$.
+
+\emph{Case 2a: $h=1$.} Then $w=u\,\mg\md\,v$ with $u\in\{\mg,\mo\}^*$ and $v\in\{\mo,\md\}^*$.
+Since the two compartments contain no bonds, transport leads to $\mo^{r}\mg^{a}\md^{c}\mo^{s}$. In
+this word all gaps $z_1,\dots,z_{m-1}$ vanish, and this remains true after any flip; hence every
+flip is admissible, because every bond has gap $0\in A$. Flipping repeatedly, we reach
+$\mo^{r}\md^{c}\mg^{a}\mo^{s}$, which has no bonds. We then transport the $s$ final letters $\mo$
+to index $0$ and flip back to $\mo^{b}\mg^a\md^c=m_0$ using Lemma~\ref{lem:flip}(a).
+
+\emph{Case 2b: $h\ge2$.} Let $\tau=\tau_k$ be a tight bond with $z_\tau=0$; we connect $w$ to a
+word with smaller $\inv$. If $k=1$, apply $\sigma$ and work with its last tight bond.
+This is legitimate because $\sigma$ preserves terminality, adjacency, and $\inv$; for
+terminality, note that $\sigma$ maps descents to descents, tight bonds to tight bonds, and
+compartments to compartments, without changing the corresponding gaps.
+We may therefore take $k\ge2$.
+
+Hence $x_{\tau-2}x_{\tau-1}x_{\tau}x_{\tau+1}=\mg\md\mg\md$, where
+$\tau-2=\tau_{k-1}$ is a tight bond, $z_{\tau-1}\ge1$ and $z_\tau=0$. We reach a word whose
+skeleton replaces these four letters by $\mg\mg\md\md$, decreasing $\inv$ by exactly one. Write
+$\ell=z_{\tau-2}$, $t=z_{\tau-1}$ and $t'=z_{\tau+1}$.
+
+Suppose first that $k<h$, so that $x_{\tau+2}=\mg$. On the factor of $w$ from $x_{\tau-2}$ to
+$x_{\tau+2}$, we perform the moves
+\[
+\mg\,\mo^{\ell}\md\,\mo^{t}\,\mg\md\,\mo^{t'}\mg
+\;\to\;\mg\,\mo^{\ell}\md\,\mo^{t}\,\md\mg\,\mo^{t'}\mg
+\;\to\;\mg\,\mo^{\ell}\md\md\mg\,\mo^{t+t'}\mg
+\;\to\;\mg\,\mo^{\ell}\md\mg\md\,\mo^{t+t'}\mg
+\;\to\;\mg\,\mo^{\ell}\mg\md\md\,\mo^{t+t'}\mg .
+\]
+The flip $\mg\md\to\md\mg$ at $\tau$ is admissible by Lemma~\ref{lem:flip}(b), since
+$x_{\tau-1}=\md$ and $x_{\tau+2}=\mg$. Afterward $x_{\tau-1}x_{\tau}x_{\tau+1}x_{\tau+2}=\md\md\mg\mg$,
+so the indices $\tau-1,\tau,\tau+1$ are free, and we can slide the $t$ letters $\mo$ from index
+$\tau-1$ to index $\tau+1$. Then $z_{\tau-1}=z_\tau=0$, and two flips $\md\mg\to\mg\md$, at $\tau$
+and then at $\tau-1$, are admissible by Lemma~\ref{lem:flip}(a) and give the required skeleton.
+Figure~\ref{fig:case2b} illustrates these moves.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.6cm,y=0.6cm]
+% K={1,3}; the rows are the five words of the displayed sequence
+\foreach \l [count=\i from 0] in {L,o,o,R,o,L,R,o,L,o,o,R} \node[p\l] at (\i,0) {\l};
+\foreach \l [count=\i from 0] in {L,o,o,R,o,R,L,o,L,o,o,R} \node[p\l] at (\i,-1.5) {\l};
+\foreach \l [count=\i from 0] in {L,o,o,R,R,L,o,o,L,o,o,R} \node[p\l] at (\i,-3) {\l};
+\foreach \l [count=\i from 0] in {L,o,o,R,L,R,o,o,L,o,o,R} \node[p\l] at (\i,-4.5) {\l};
+\foreach \l [count=\i from 0] in {L,o,o,L,R,R,o,o,L,o,o,R} \node[p\l] at (\i,-6) {\l};
+% the value of inv
+\foreach \y/\v in {0/3,-1.5/4,-3/4,-4.5/3,-6/2}
+  \node[lab] at (-0.9,\y) {$\inv=\v$};
+% particles and tight bonds of the first word
+\foreach \p/\k in {0/{\tau-2},3/{\tau-1},5/{\tau},6/{\tau+1},8/{\tau+2}}
+  \node[ann] at (\p,0.9) {$x_{\k}$};
+\draw[line width=1.2pt] (0,1.35) -- (0,1.75) -- (3,1.75) -- (3,1.35);
+\node[ann,above=1pt] at (1.5,1.75) {tight, gap $\ell=2$};
+\draw[line width=1.2pt] (5,1.35) -- (5,1.75) -- (6,1.75) -- (6,1.35);
+\node[ann,above=1pt] at (5.5,1.75) {tight, gap $0$};
+\draw[line width=1.2pt] (8,1.35) -- (8,1.75) -- (11,1.75) -- (11,1.35);
+\node[ann,above=1pt] at (9.5,1.75) {tight, gap $2$};
+% the letters that move in the next step
+\draw[hl] (4.43,-0.57) rectangle (6.57,0.57);
+\draw[hl] (3.43,-2.07) rectangle (6.57,-0.93);
+\draw[hl] (3.43,-3.57) rectangle (5.57,-2.43);
+\draw[hl] (2.43,-5.07) rectangle (4.57,-3.93);
+\draw[mv] (5.5,-0.62) -- (5.5,-0.9);
+\draw[mv] (5,-2.12) -- (5,-2.4);
+\draw[mv] (4.5,-3.62) -- (4.5,-3.9);
+\draw[mv] (3.5,-5.12) -- (3.5,-5.4);
+\node[ann,anchor=west] at (11.9,-0.75) {flip at $\tau$};
+\node[ann,anchor=west] at (11.9,-2.25) {two slides};
+\node[ann,anchor=west] at (11.9,-3.75) {flip at $\tau$};
+\node[ann,anchor=west] at (11.9,-5.25) {flip at $\tau-1$};
+% the last word
+\draw[br] (0.58,-6.42) -- (2.42,-6.42) node[midway,below=3pt,ann] {gap no longer constrained};
+\end{tikzpicture}
+\caption{The moves of Case~2b in the proof of Lemma~\ref{lem:mainstep} (subcase $k<h$) for
+$K=\{1,3\}$ (where the allowed gaps $0$ and $2$ are isolated) and the terminal word
+$w=\mg\mo\mo\md\,\mo\,\mg\md\,\mo\,\mg\mo\mo\md$, with $\ell=2$ and $t=t'=1$. The letters that
+move at the next step are framed. The $\mo$ between the first two blocks cannot enter the bond
+$\mg\md$ because gap $1$ is forbidden. The first flip removes this bond; it is admissible by
+Lemma~\ref{lem:flip}(b) and increases $\inv$ by one. Then the $\mo$ passes across, and two flips
+$\md\mg\to\mg\md$, admissible by Lemma~\ref{lem:flip}(a), decrease $\inv$ by two. In the final
+word, the first $\mg$ is followed by an $\mg$, so the gap after it is free.}
+\label{fig:case2b}
+\end{figure}
+
+Suppose now that $k=h$, so that $x_{\tau+2}\cdots x_m=\md^{q}$. Let $s'$ be the number of letters
+$\mo$ after $x_{\tau+1}$. On the suffix of $w$ beginning with $x_{\tau-2}$, we perform the moves
+\[
+\mg\,\mo^{\ell}\md\,\mo^{t}\,\mg\md\,v
+\;\to\;\mg\,\mo^{\ell}\md\,\mo^{t}\,\mg\,\md^{q+1}\mo^{s'}
+\;\to\;\mg\,\mo^{\ell}\md\,\mo^{t}\,\md^{q+1}\mg\,\mo^{s'}
+\;\to\;\mg\,\mo^{\ell}\md^{q+2}\mg\,\mo^{t+s'}
+\;\to\;\mg\,\mo^{\ell}\mg\,\md^{q+2}\mo^{t+s'},
+\]
+where $v\in\{\mo,\md\}^*$. Since the last compartment $[\tau+1,m]$ contains no bond, we first
+transport all letters $\mo$ from indices $\tau+1,\dots,m-1$ to index $m$. Then the flip
+$\mg\md\to\md\mg$ at $\tau$ is admissible (as $x_{\tau-1}=\md$, and $x_{\tau+2}$ either equals
+$\md$ with $z_{\tau+1}=0\in A$ or does not exist), and so are the flips at $\tau+1,\dots,m-1$,
+which carry this $\mg$ to the last position. Now $x_{\tau-1}\cdots x_m=\md^{q+2}\mg$ and the
+indices $\tau-1,\dots,m$ are all free, so we transport the $t$ letters $\mo$ from $\tau-1$ to $m$.
+Finally, $q+2$ flips $\md\mg\to\mg\md$ bring the $\mg$ back to position $\tau-1$, yielding the
+required skeleton.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:closed}, the nonempty walls and jams are pairwise distinct components, and none
+of them contains $m_0$. It remains to show that every admissible word $w$ lying in no wall and no
+jam is connected to $m_0$. We argue by induction on $\inv(w)$. By Lemma~\ref{lem:reduce}, $w$ is
+connected to a terminal word $w'$ with $\inv(w')\le\inv(w)$, and $w'$ also lies in no wall and no
+jam because walls and jams are components. By Lemma~\ref{lem:mainstep}, $w'$ is connected either to
+$m_0$ or to a word $w''$ with $\inv(w'')<\inv(w)$; in the latter case, $w''$ again lies in no wall
+and no jam, and the induction hypothesis applies.
+\end{proof}
+
+\begin{remark}\label{rem:alg}
+Whether two words lie in the same component can be decided in time $O(n)$ using $O(n)$ membership
+queries to $K$: compute the skeleton and gap vector and compare the labels ``main'', $B$, or
+$(\ell,t,r,s)$. Only the integers $1,\dots,b+1$ are queried, even when $K$ is infinite: for gaps
+$z,z'\le b$, these memberships determine whether $z$ is allowed, whether it is isolated, whether
+its band contains~$0$, and whether $z$ and $z'$ lie in the same band.
+\end{remark}
+
+\begin{remark}[The case $K=\{2\}$ and the sorting argument]\label{rem:sorting}
+The case $K=\{2\}$ is a programming-contest problem~\cite{yuki} (using the letters
+$\mathtt{g}$, $\mathtt{o}$, $\mathtt{d}$ and the forbidden word $\mathtt{good}$), which asks
+whether two given words lie in the same component. Its published solution, which treats only this
+case, shows by a sorting argument that there are at most two components: the wall
+$\cW_{[3,\infty)}$ and the set of all other admissible words.
+Suppose that $1\notin K$ and that $A$ has no isolated element. Then this argument, adapted as
+follows, proves Theorem~\ref{thm:main} without Lemmas~\ref{lem:reduce}--\ref{lem:mainstep}.
+Order the letters by $\mo<\mg<\md$ and call a factor $\mg\mo$, $\md\mo$ or $\md\mg$ an
+\emph{adjacent inversion}; exchanging its two letters decreases by one the number of pairs of
+positions carrying letters in decreasing order. Let $w$ be an admissible word. An exchange in a factor $\md\mg$ is always admissible
+(Lemma~\ref{lem:flip}(a)). An exchange in $\mg\mo$ is admissible unless the particle following
+this $\mg$ is an $\md$ at a gap $z$ with $z-1\notin A$. An exchange in $\md\mo$ is admissible
+unless the particle preceding this $\md$ is an $\mg$ at a gap $z$ with $z+1\notin A$; then $z\ge1$
+(since $0,1\in A$) and $z-1\in A$ (since $z$ is not isolated), so the exchange in the factor
+$\mg\mo$ formed by this $\mg$ and the next letter is admissible. Consequently, if no adjacent
+inversion of $w$ can be removed by an admissible transposition, then $w$ has no factor $\md\mg$ or
+$\md\mo$, so $w=u\,\md^{c}$ with $u\in\{\mg,\mo\}^*$, and any factor $\mg\mo$ of $u$ can begin only
+with the last $\mg$ of $u$. Hence $w=\mo^{b-z}\mg^{a}\mo^{z}\md^{c}$, where either $z=0$ (that is,
+$w=m_0$) or $a,c\ge1$, $z\ge1$ and $z-1\notin A$; in the latter case, $z$ is the minimum of a band
+$B\ne B_0$, and $w$ lies in the wall $\cW_B$. Because the number of inversions decreases at each
+step, every admissible word is connected to a word of this form. A wall is closed under admissible
+transpositions (every slide keeps the gap of its bond in $B$, and no flip is possible because this
+gap is positive), and it contains exactly one word of this form. Thus every nonempty wall is
+connected, and every admissible word in no wall is connected to $m_0$. The argument fails without
+these hypotheses, even for words in the main component: when $1\in K$, no adjacent inversion of
+$\mg\md\mo\ne m_0$ can be removed, and when $\ell\ge1$ is an isolated element of $A$, the same holds
+for $\mg\,\mo^{\ell}\md\,\mo\,\mg\md$; both words are connected to $m_0$ by Theorem~\ref{thm:main}.
+The obstruction concerns adjacent inversions in the full word, whereas terminality concerns
+descents in the skeleton. For example, with $K=\{2,4\}$ and $\ell=3$, the second
+word is nonterminal because its final bond is loose. The descent can be cleared
+by transporting the intervening vacancy to the right end.
+\end{remark}
+
+\section{Counting}\label{sec:count}
+
+\begin{proof}[Proof of Corollary~\ref{cor:count}]
+If $ac=0$, there are no bonds and hence no walls or jams. Assume now that $a,c\ge1$. The wall
+$\cW_B$ is nonempty if and only if $\min B\le b$, which yields $\beta(b)$ walls. A jam with $h$
+blocks is nonempty if and only if $h\le\min(a,c)$ and $r+s+\sum\ell_i+\sum t_i=b$; the number of
+such parameter tuples is the coefficient of $y^b$ in $L(y)^h\,(y/(1-y))^{h-1}\,(1-y)^{-2}$. When
+$L(y)=y^{\ell}$, this coefficient is the number of nonnegative integer solutions to
+$r+s+\sum_i(t_i-1)=b-h\ell-(h-1)$, namely $\binom{b-h\ell+1}{h}$. To obtain~\eqref{eq:gf}, we sum
+over all contents: since $\sum_{a,b,c}x^{a+b+c}=(1-x)^{-3}$, $\sum_{a,c\ge1}x^{a+c}=x^2(1-x)^{-2}$,
+$\sum_b\beta(b)x^b=(1-x)^{-1}\sum_Bx^{\min B}$ and $\sum_{a,c\ge h}x^{a+c}=x^{2h}(1-x)^{-2}$, the
+jams contribute $\sum_{h\ge1}x^{2h}(1-x)^{-2}L(x)^hx^{h-1}(1-x)^{-h-1}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dich}]
+(a) If $\Iso(A)=\emptyset$, then $L=0$ and $N_K(a,b,c)=1+\beta(b)$ for $a,c\ge1$. Every band other
+than $B_0$ has at least two elements, the first such band, if any, starts at $2$ or later, and
+consecutive bands are separated by at least one element of $K$; hence the $j$-th such band has
+minimum at least $3j-1$, giving $\beta(b)\le(b+1)/3$. Summing over the $\binom{n+2}{2}$ contents
+yields $c_n=O(n^3)$. Finally, $\sup_b\beta(b)$ equals the number of bands other than $B_0$.
+
+(b) For the first assertion, take $a=c=h$ and $b=(\ell+2)h-1$ in Corollary~\ref{cor:count} and
+count only the jams whose blocks all have gap $\ell$: there are
+$\binom{b-h\ell+1}{h}=\binom{2h}{h}$ such jams. For the asymptotics, set $f(x)=x+x^3L(x)$. This
+power series has coefficients in $\{0,1\}$, so it converges for $|x|<1$; moreover, it is strictly
+increasing on $[0,1)$ with $f(0)=0$ and $\lim_{x\to1^-}f(x)>1$ (since $L\ne0$), so $f(\rho)=1$ has
+a unique solution $\rho\in(0,1)$. If $|x|\le\rho$ and $f(x)=1$, then
+$1=|x+x^3L(x)|\le|x|+|x|^3L(|x|)\le1$ forces $|x|=\rho$ and equality in the triangle inequality,
+so $x^3L(x)$ is a nonnegative multiple of $x$ and $x=1/(1+\text{that multiple})>0$, that is,
+$x=\rho$. The last term of~\eqref{eq:gf} equals $x^{2}L(x)(1-x)^{-3}/(1-f(x))$, which is
+meromorphic in $|x|<1$. By the preceding argument---together with $f'(\rho)>0$ and the isolation
+of zeros---its only pole in some disc $|x|<r$ with $\rho<r<1$ is a simple pole at $\rho$ with
+nonzero residue. Near $\rho$, we have $1-f(x)=\rho f'(\rho)(1-x/\rho)+O((x-\rho)^2)$, so the
+principal part of this term at $\rho$ is $C/(1-x/\rho)$ with
+$C=\rho^{2}L(\rho)(1-\rho)^{-3}/(\rho f'(\rho))=1/\bigl(\rho^{2}(1-\rho)^{2}f'(\rho)\bigr)$,
+using $\rho^{3}L(\rho)=1-\rho$. Since the other terms of~\eqref{eq:gf} are analytic in $|x|<1$,
+the generating function of $(c_n)$ minus $C/(1-x/\rho)$ is analytic in $|x|<r$. By Cauchy's
+estimate, its coefficients are $O(r_1^{-n})$ for every $\rho<r_1<r$, and therefore
+$c_n=C\rho^{-n}+O(r_1^{-n})$.
+
+It remains to prove the statements following (b). Every content contributes at least one
+component, so $c_n\ge\binom{n+2}{2}$, and
+\[
+c_n\Big/\binom{n+2}{2}\;\le\;\max_{a+b+c=n}N_K(a,b,c)\;\le\;c_n .
+\]
+Suppose that $K$ is finite; then $A$ has finitely many bands. If there is no $\ell\notin K$ with
+$\ell-1,\ell+1\in K$, then $\Iso(A)=\emptyset$ and $N_K$ is bounded by (a). Otherwise,
+$\Iso(A)\ne\emptyset$, and by (b) together with the displayed inequalities the maximum grows as
+$\rho^{-n}$ up to a polynomial factor. Finally, for $K=\{3,6,9,\dots\}$ the bands of $A$ are
+$\{0,1,2\}$ and $\{3j+1,3j+2\}$ for $j\ge1$; hence $\Iso(A)=\emptyset$, while
+$\beta(b)=\lfloor(b-1)/3\rfloor$ for $b\ge1$ is unbounded.
+\end{proof}
+
+In case~(b), we have $f(x)=x+x^{3}L(x)=\sum_{s\in S^*}x^{s+1}$ with
+$S^*=\{0\}\cup\{\ell+2:\ell\in\Iso(A)\}$. Thus $f(\rho)=1$ is the well-known equation determining
+the entropy $\log(1/\rho)$ of the $S^*$-gap shift (see, for example,~\cite[Theorem~3.3]{RS25}). We
+note only that the two equations coincide; we do not claim a correspondence between components and
+words of that shift. The asymptotic method used above is standard for meromorphic generating
+functions.
+
+\begin{example}\label{ex:24}
+For $K=\{2,4\}$, we have $A=\{0,1\}\cup\{3\}\cup[5,\infty)$, $L(y)=y^3$, and $\beta(b)$ equals $1$ for $b\ge5$ and $0$ otherwise.
+The graph $\G_K(2,7,2)$ has $1+1+\binom{5}{1}+\binom{2}{2}=8$ components: the main component, the
+wall $\cW_{[5,\infty)}$, five jams with one block $\mg\mo^3\md$, and the isolated vertex
+$\mg\mo^3\md\,\mo\,\mg\mo^3\md$.
+The numbers $c_n$ of components over all words of length $n=0,1,2,\dots$ are
+\[
+1,\ 3,\ 6,\ 10,\ 15,\ 22,\ 32,\ 47,\ 68,\ 96,\ 132,\ 178,\ 237,\ 313,\ 411,\ \dots .
+\]
+\end{example}
+
+\begin{proof}[Proof of Proposition~\ref{prop:weak}]
+By Theorem~\ref{thm:main}, any word outside $\cM$ has skeleton $\mg^{a-h}(\mg\md)^h\md^{c-h}$ for
+some $1\le h\le\min(a,c)$, and each skeleton admits at most $\binom{b+m}{m}=\binom nb$ gap vectors.
+For the lower bound, the number of skeletons with exactly $j$ factors $\mg\md$ is
+$\binom aj\binom cj$ (write the skeleton as
+$\md^{j_0}\mg^{i_1}\md^{j_1}\cdots\mg^{i_j}\md^{j_j}\mg^{i_{j+1}}$ with
+$i_1,\dots,i_j,j_1,\dots,j_j\ge1$). For each such skeleton, the words whose $j$ bonds all have gap
+$0$ are admissible; there are $\binom{b+m-j}{m-j}=\binom{n-j}{b}$ such words, and all of them lie
+in $\cM$ because every word in a wall or a jam has a bond with positive gap.
+
+For the final claim, $n=0$ is immediate. Otherwise $\delta\le1/2$. Set $j=\lfloor\delta^{3/2}n/2\rfloor\le\delta n$. If $j=0$, the two bounds
+with $j=0$ give $|\cV_K\setminus\cM|\le\min(a,c)|\cM|\le\frac n2|\cM|$, while
+$2^{-\delta^{3/2}n}>\frac14$. Assume now that $j\ge1$. Then
+$\binom nb/\binom{n-j}b=\prod_{i<j}\frac{n-i}{m-i}\le(n/(m-j))^j$ and
+$\binom aj\binom cj\ge(ac/j^2)^j$. Since $a,c\ge\delta n$, we obtain $m-j\ge\delta n$ and
+$n j^2/(ac(m-j))\le j^2/(\delta^3n^2)\le 1/4$, whence
+$|\cV_K\setminus\cM|/|\cM|\le\min(a,c)\,4^{-j}\le\frac n2\cdot4^{\,1-\delta^{3/2}n/2}=2n\,2^{-\delta^{3/2}n}$.
+\end{proof}
+
+\subsection{The size of the main component}\label{sec:mass}
+Fix a content $(a,b,c)$ with $a,c\ge1$, and set $d=\min(a,c)$, $V=|\cV_K(a,b,c)|$, and
+$E=|\cV_K(a,b,c)\setminus\cM|$; recall that $m=a+c$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mass}]
+Write $D(y)=\sum_{i\in A}y^i$. A skeleton with exactly $j$ factors $\mg\md$ consists of an initial
+run of letters $\md$, followed by $j$ pairs of nonempty runs $\mg\cdots\mg\,\md\cdots\md$, and a
+final run of letters $\mg$, where the initial and final runs may be empty. Hence there are
+$F_j=\binom aj\binom cj$ such skeletons. Each has exactly $j$ bonds among its $m+1$ gaps and
+carries
+\[
+W_j=[y^b]\,D(y)^j(1-y)^{-(m+1-j)}
+\]
+admissible words. Thus $V=\sum_{j=0}^{d}F_jW_j$, and $W_j\le W_0=\binom{b+m}{m}$ for all $j$.
+
+A word in a wall has skeleton $\mg^{a-1}(\mg\md)\md^{c-1}$, and a word in a jam with $h$ blocks has
+skeleton $\mg^{a-h}(\mg\md)^h\md^{c-h}$. By Theorem~\ref{thm:main}, for each $j\ge1$ all words
+outside $\cM$ with $j$ bonds share the skeleton $\mg^{a-j}(\mg\md)^j\md^{c-j}$. Let $E_j\le W_j$ be
+the number of such words; then $E=\sum_{j=1}^{d}E_j$.
+
+If $d=1$, then $F_1=m-1$ and $V=W_0+(m-1)W_1\ge mE_1=mE$, while $ac=m-1<m$.
+
+Now let $d\ge2$, so $ac\ge m$. For $1\le j<d$, each interior coefficient $\binom{u}{j}$ for $u=a,c$ is at least $u$
+by symmetry and unimodality. Thus $F_jW_j\ge acE_j$. For
+$j=d$, we claim that $2^dE_d\le W_0$. Walls have only one bond, so the words counted by $E_d$ lie
+in jams, and the gaps of their $d$ bonds belong to $\Iso(A)$. Given such a word and a subset of its
+bonds, decrease the gap of each selected bond by one and add the released letters $\mo$ to $z_0$.
+Among the $d$ bond positions, exactly the selected ones now have gaps in $K$, since
+$\ell-1\in K$ and $\ell\notin K$ for $\ell\in\Iso(A)$. Thus the word and the subset can be
+recovered, giving an injection of the $2^dE_d$ pairs into the $W_0$ vectors in $\N^{m+1}$ with sum
+$b$. Next, let $u=\max(a,c)$. Then
+\[
+ac-F_d=du-\binom ud\le d^2-1\le2^d .
+\]
+Indeed, $du-\binom ud$ is nonincreasing for $u\ge d$, since its first difference
+is $d-\binom{u}{d-1}\le0$. The inequality $d^2-1\le2^d$ holds for $d=2,3,4$, and it propagates to all
+$d\ge4$ because $(d+1)^2-1\le 2(d^2-1)$ for $d\ge4$.
+Hence $W_0+F_dW_d\ge(2^d+F_d)E_d\ge acE_d$, and summing over $j$ gives $V\ge acE$.
+
+For the second assertion, take $K=\{1\}$, $a=1$ and $c=m-1$. Then $\Iso(A)=\emptyset$, and the words
+outside $\cM$ form the wall of the band $\{2,3,\dots\}$, that is, the words with skeleton
+$\mg\md^{m-1}$ whose bond has gap at least $2$. For fixed $m$, a given coordinate has value $0$ or $1$ in at most
+$2\binom{b+m-1}{m-1}$ vectors, a fraction at most $2m/(b+m)$.
+Thus $E_1/W_0$ and $W_1/W_0$ both tend to $1$, giving $E/V\to1/m$.
+\end{proof}
+
+The bound also yields an exact criterion along arbitrary sequences of contents. Set
+$\delta_b=|[0,b]\cap(A\setminus B_0)|/(b+1)$.
+
+\begin{corollary}\label{cor:mass}
+For every content with $a,c\ge1$,
+\[
+\binom ma^{-1}\delta_b^{\,m}\;\le\;\frac EV\;\le\;dm\,\delta_b .
+\]
+Consequently, along a sequence of contents with $a,c\ge1$, we have $E/V\to0$ if and only if
+$\delta_b/m\to0$.
+\end{corollary}
+
+\begin{proof}
+Choose a vector uniformly at random among the $W_0$ vectors in $\N^{m+1}$ with sum $b$. A fixed
+coordinate equals $i$ with probability $\binom{b-i+m-1}{m-1}/\binom{b+m}{m}$, which is
+nonincreasing in $i$ and at most $m/(b+1)$. Hence, for any set of $r$ values in $[0,b]$, the
+probability that the coordinate lies in this set is at most $rm/(b+1)$, and at least
+$\binom{r+m-1}{m}/\binom{b+m}{m}\ge(r/(b+1))^m$, the probability for the $r$ largest values.
+
+On the skeleton $\mg^{a-j}(\mg\md)^j\md^{c-j}$, every word outside $\cM$ has its first bond gap in
+$A\setminus B_0$, and for $j=1$ this condition is also sufficient. Taking $r=\delta_b(b+1)$, we
+obtain $E_j\le m\delta_bW_0$ for $1\le j\le d$ and $E_1\ge\delta_b^{\,m}W_0$. Since
+$W_0\le V\le\binom maW_0$ (as $W_j\le W_0$ and $\sum_jF_j=\binom ma$), the two inequalities follow.
+If $m$ is bounded along the sequence, they imply that $E/V\to0$ if and only if $\delta_b\to0$. If
+$m\to\infty$, then $E/V\le1/m\to0$ by Theorem~\ref{thm:mass}, while $\delta_b/m\to0$ since
+$\delta_b\le1$. Every subsequence has a further subsequence on which $m$ is bounded or tends to infinity.
+This proves the equivalence without any growth assumption on $m$.
+\end{proof}
+
+
+\section{A neutral letter}\label{sec:x}
+
+In this section, words are over $\{\mg,\mo,\md,\mx\}$. A \emph{span} is a factor $\mg W\md$ with
+$W\in\{\mo,\mx\}^*$; it is \emph{pure} if $W\in\mo^*$, and \emph{mixed} if $W$ contains both
+letters $\mo$ and $\mx$. Distinct spans do not overlap, and a word is admissible if and only if
+it has no pure span $\mg\,\mo^{k}\md$ with $k\in K$. For a word $w$, let $\pi(w)$ denote the word
+over $\{\mg,\mo,\md\}$ obtained by deleting all letters $\mx$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:x}]
+Assume first that $0\in K$ and $a,c,e\ge 1$. Exchanging neighboring letters $\md\mg\to\mg\md$
+creates the forbidden factor $\mg\md$, whereas the reverse exchange $\mg\md\to\md\mg$ is impossible
+because $\mg\md$ does not occur. Hence the word obtained by deleting all letters $\mo$ and $\mx$ is
+invariant. The admissible words $\md^c\mg^a\mx^e\mo^b$ and $\mg^a\mx^e\md^c\mo^b$ therefore lie in
+different components.
+
+Assume now that $0\notin K$ and $e\ge1$. We show that every admissible word $w$ is connected to
+$m_0\mx^e=\mo^b\mg^a\md^c\mx^e$.
+
+\emph{Step 1.} In a mixed span, move the first vacancy left through any
+preceding letters $\mx$ in the span and then across $\mg$. The span retains
+all its letters $\mx$, and the vacancy now lies before $\mg$, outside
+every span. Repetition eliminates mixed spans without creating a forbidden factor.
+
+\emph{Step 2.} Now $u=\pi(w)$ is admissible. Each bond in $u$ comes from
+a pure span or has gap zero. Conversely, inserting $\mx$ anywhere in $u$
+creates no new pure span. Thus all words projecting to $u$ are connected
+to $u\mx^e$ by moving the neutral letters to the right.
+
+\emph{Step 3.} Paths in the ternary graph lift by appending $\mx^e$.
+If $u$ is outside $\cM$, its first bond has positive gap $z$ by
+Theorem~\ref{thm:main}. Insert one of the neutral letters there by Step~2,
+then apply Step~1 to replace $\mg\mx\mo^z\md$ by $\mo^z\mg\mx\md$.
+The new projection contains $\mg\md$, impossible in a wall or jam.
+It belongs to $\cM$, so Step~2 and a lifted path finish the proof.
+\end{proof}
+
+For $C=\{(\mg,\md)\}$, the first assertion of Theorem~\ref{thm:x} is a special case of the
+following result, which determines, in the setting of Section~\ref{sec:setting}, the constraint
+patterns for which a neutral letter always restores connectivity. Let $\mx\notin P\cup\{\mo\}$ be
+an additional letter. A word over $P\cup\{\mo,\mx\}$ is admissible if it has no factor $p\,\mo^kq$
+with $(p,q)\in C$ and $k\notin A_{pq}$; thus $\mx$ occurs in no forbidden factor. A \emph{directed
+walk of length three} in $C$ is a sequence $p_0,p_1,p_2,p_3$ with $(p_i,p_{i+1})\in C$ for
+$0\le i<3$; repetitions are allowed.
+
+\begin{theorem}\label{thm:neutral-walk}
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every choice of the sets $A_{pq}$ containing $0$ and every content with at least one
+letter $\mx$, the graph of adjacent transpositions on the admissible words is connected.
+\item There is no directed walk of length three in $C$.
+\end{enumerate}
+If \textup{(ii)} fails, then for every $e\ge1$, the choice $A_{pq}=\N\setminus\{1,3\}$ for all
+$(p,q)\in C$ yields a disconnected graph for some content with exactly $e$ letters $\mx$.
+\end{theorem}
+
+\begin{proof}
+First, assume \textup{(ii)}. For each $(p,q)\in C$, either $p$ has no incoming arc or $q$ has no
+outgoing arc, since otherwise $(p,q)$ would extend to a directed walk of length three. Consider two
+consecutive particles $p,q$ with $(p,q)\in C$ separated by at least one letter $\mx$ and a number
+of letters $\mo$ outside $A_{pq}$. If $p$ has no incoming arc, we move all these letters $\mo$
+across $p$ to the left, exchanging them first with the letters $\mx$ between them and $p$;
+throughout, the gap between $p$ and $q$ retains its letters $\mx$, and the gap receiving the letters
+$\mo$ is unconstrained. Otherwise, $q$ has no outgoing arc, and we move these letters $\mo$ across $q$ to
+the right. No new offending gap arises. After clearing all such gaps, deleting all letters $\mx$
+yields an admissible word $u$. Since every insertion of letters $\mx$ into $u$ gives an admissible
+word, we can reach $\mx^eu$, where $e\ge1$ is the number of letters $\mx$.
+
+Next, the digraph $C$ has no directed cycle (loops included), since any cycle could be followed for
+three steps. Order the species so that every arc goes from a later species to an earlier one, and
+call a word over $P$ \emph{sorted} if its letters appear in this order. Starting from $\mx^eu$, we
+maintain a word $\mo^tW\mx^ev$, where $W$ is a sorted word over $P$ and $v$ is a suffix of $u$.
+Since no two consecutive letters of $W$ form a pair in $C$, the leading letters $\mo$ of $v$ can be
+moved to the front across $\mx^e$ and $W$. If $v$ is nonempty afterward, we move its first letter
+(a particle) across $\mx^e$ and insert it into $W$ in sorted order; all gaps between particles of
+$W$ remain $0$ (which is allowed), and $\mx^e$ separates $W$ from the rest of $v$. Iterating, we
+reach $\mo^bW\mx^e$ with $W$ sorted, a word depending only on the content.
+
+Conversely, let $p_0,p_1,p_2,p_3$ be a directed walk of length three and set
+$A_{pq}=\N\setminus\{1,3\}$ for all $(p,q)\in C$. In the admissible word
+\[
+p_0\,\mo^2p_1\,\mx\,\mo\,p_2\,\mo^2p_3,
+\]
+the gaps between $p_0$ and $p_1$ and between $p_2$ and $p_3$ cannot change by one, and moving $\mx$
+across $p_1$ or $p_2$ would create a forbidden gap of size one. Hence the only other word in its
+component is obtained by exchanging $\mx$ with the letter $\mo$ following it. The admissible word
+$\mo^5p_0p_1p_2p_3\mx$ therefore lies outside this component. For a prescribed $e\ge1$, concatenate
+$e$ copies of the displayed block with two letters $\mo$ between successive copies. Each separating
+gap is allowed and cannot change, because moving one of its letters $\mo$ across an end particle of
+a block would change a gap of size two inside that block to $1$ or $3$. Thus every letter $\mx$
+remains confined to its own block, whereas collecting all letters $\mo$ at the front and all
+letters $\mx$ at the end yields an admissible word in another component.
+\end{proof}
+
+
+\section{The hypotheses}\label{sec:zero}
+
+We return to the setting of Section~\ref{sec:setting}. Proposition~\ref{prop:slides} describes the
+components whenever no flip is admissible. This occurs in the model with letters $\mg,\mo,\md$ when
+gap $0$ is forbidden (Proposition~\ref{prop:zero}), and in the model with a single species of
+particles---that is, for binary words avoiding factors with equal end letters
+(Proposition~\ref{prop:binary}). When an additional letter is present, flips reappear, though not
+in every component (Proposition~\ref{prop:eqneutral}).
+
+\subsection{The gap \texorpdfstring{$0$}{0}}
+If $\mg\md$ itself is forbidden, the two species cannot be exchanged at all.
+
+\begin{proposition}\label{prop:zero}
+Let $0\in K\subseteq\N$. Two words of $\cV_K(a,b,c)$ are in the same component of $\G_K(a,b,c)$
+if and only if they have the same skeleton, the same band at every bond, and the same sum of gaps
+over every compartment. Every component is an isometric subgraph of $\G_\emptyset(a,b,c)$.
+\end{proposition}
+\begin{proof}
+Any flip either requires neighboring letters $\mg\md$ (which cannot occur) or produces them. Thus
+all edges are slides, so Proposition~\ref{prop:slides}, valid for every $K$, applies.
+\end{proof}
+
+Since the skeleton is invariant and every skeleton has at most $\min(a,c)$ bonds, $\G_K(a,b,c)$
+has at least $\binom{a+c}{a}$ components whenever $A\ne\emptyset$ and
+$b\ge\min(a,c)\cdot\min A$; hence the number of components is unbounded whenever
+$0\in K\ne\N$. (If $K=\N$, the only admissible skeleton is $\md^c\mg^a$ and the graph is connected.)
+
+\subsection{Equal end letters}
+Let $K\subseteq\N$ be arbitrary, and consider forbidden factors with equal end letters,
+$\ma\,\mb^{k}\ma$ for $k\in K$. To avoid a clash of notation, we write $1$ for $\ma$ and $0$ for
+$\mb$: we consider binary words with $m\ge1$ letters $1$ and $b$ letters $0$ that avoid the factors
+$1\,0^{k}1$ ($k\in K$) under transpositions of two neighboring distinct letters. This is the
+setting of Section~\ref{sec:setting} with one species, $C=\{(1,1)\}$, $A_{11}=A=\N\setminus K$ and
+the letter $0$ in the role of $\mo$; every index $1\le i\le m-1$ is a bond.
+
+\begin{proposition}\label{prop:binary}
+Two such words are connected by admissible transpositions if and only if they have the same band
+at every bond and the same sum of gaps over every compartment, and every component is an
+isometric subgraph of the graph of all words. In particular, for $K=\{r\}$ with
+$r\ge2$, the number of components is $\sum_{j}\binom{m-1}{j}$, where the sum is over
+$0\le j\le\min(m-1,\lfloor b/(r+1)\rfloor)$.
+\end{proposition}
+\begin{proof}
+Since there are no flips, the first statement follows from Proposition~\ref{prop:slides}. For
+$K=\{r\}$ with $r\ge2$, the bands are $[0,r-1]$ and $[r+1,\infty)$; no bond is tight, $[0,m]$ is
+the only compartment, and a choice of bands for the $m-1$ bonds is realized by an admissible word
+if and only if the number $j$ of bonds with the upper band satisfies $j(r+1)\le b$.
+\end{proof}
+
+Thus, for equal end letters, no component plays the role of the main component: for $K=\{r\}$ with
+$r\ge2$, the number of components with $m$ particles is $2^{m-1}$ as soon as $b\ge(m-1)(r+1)$ even
+though no allowed gap is isolated, whereas the corresponding two-species graphs have at most two
+components. The reason is that a bond $\mg\md$ can be dissolved by exchanging one of its particles
+with a neighboring particle of the other species, leaving its gap unconstrained, whereas with a
+single species any two consecutive particles form a bond permanently. Theorem~\ref{thm:x} likewise
+relies on the end letters being distinct: with equal end letters, an additional letter occurring in
+no forbidden factor restores connectivity for all contents only under an additional condition.
+In the rest of this subsection, $\ma$, $\mb$, $\mc$ denote letters (unrelated to the numbers
+$a,b,c$ used elsewhere), and a content lists the numbers of letters $\ma$, $\mb$, $\mc$ in that
+order.
+
+\begin{proposition}\label{prop:eqneutral}
+Let $K\subseteq\{1,2,3,\dots\}$ and $A=\N\setminus K$. Call a word over $\{\ma,\mb,\mc\}$
+admissible if it avoids the factors $\ma\,\mb^{k}\ma$ for $k\in K$, so that the letter $\mc$
+occurs in no forbidden factor, and consider the graphs of adjacent transpositions on the
+admissible words of a given content.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $A$ has no isolated element, then the graph is connected for every content with at least
+one letter $\mc$.
+\item If $1\in K$, then the admissible words $\ma\ma\ma\mb\mc$ and $\mb\mc\ma\ma\ma$ lie in
+different components.
+\item If $\ell\ge1$ is an isolated element of $A$, then the $\ell$ words
+$\ma\,\mb^{\ell}\ma\,\mb^{i}\mc\,\mb^{\ell-1-i}\ma\,\mb^{\ell}\ma$ with $0\le i\le\ell-1$ form a
+component, and the word $\mb^{3\ell-1}\ma^{4}\mc$ of the same content is admissible and does
+not belong to it.
+\end{enumerate}
+Hence the graphs are connected for all contents with at least one letter $\mc$ if and only if
+$A$ has no isolated element.
+\end{proposition}
+
+For instance, for $K=\{2,4\}$ the allowed gap $3$ is isolated, and the three words
+$\ma\mb^3\ma\,W\,\ma\mb^3\ma$ with $W\in\{\mc\mb\mb,\mb\mc\mb,\mb\mb\mc\}$ form a component of
+the graph for content $(4,8,1)$.
+
+\begin{proof}
+(a) Treat $\ma,\mc$ as particles and $\mb$ as the vacancy. Only the pair
+$(\ma,\ma)$ is constrained. Since no band is a singleton, Proposition~\ref{prop:slides}
+lets us put every bond at the minimum of its band, clear the other internal gaps
+and put all remaining vacancies first. In this form any adjacent unlike particles
+in the skeleton can be exchanged. Every new bond occurs at a previously free index
+with gap zero.
+
+Call a bond high if its band misses zero. If any high bond remains, choose one
+closest to a letter $\mc$ in the skeleton. Move this $\mc$ one place toward it
+and restore the form above. Either the number of high bonds falls or their minimum
+distance to a letter $\mc$ decreases. No new high bond appears. Repetition removes
+all high bonds. The resulting word consists of all vacancies followed by packed
+particles, which can be sorted freely.
+
+(b) Both words are admissible because $0\in A$. In any admissible word with three letters $\ma$,
+one $\mb$ and one $\mc$ in which $\mb$ stands between two consecutive letters $\ma$, the letter
+$\mc$ must stand between the same two letters, because $\ma\mb\ma$ is forbidden. If a step
+exchanged $\mb$ with the second letter $\ma$, then $\mb$ would stand between the first two letters
+$\ma$ in one word of the step and between the last two in the other, while $\mc$ does not move;
+this is impossible. Thus the side of the second letter $\ma$ on which $\mb$ lies is invariant
+across each component, and it differs for the two given words.
+
+(c) Since $0\in A$ and $\ell$ is isolated, we have $\ell\ge2$ and $\ell-1,\ell+1\in K$. These
+words are admissible, as their only factors of the form $\ma\,\mb^{k}\ma$ are two copies of
+$\ma\,\mb^{\ell}\ma$. Let $w$ be one of them and denote its letters $\ma$ from left to right by
+$\ma_1,\dots,\ma_4$. Exchanging $\ma_1$ with the letter after it, or $\ma_2$ with the letter before
+it, creates a factor $\ma\,\mb^{\ell-1}\ma$. Exchanging $\ma_2$ with the letter after it creates
+$\ma_2\mb^{\ell-1}\ma_3$ if that letter is $\mc$, and $\ma_1\mb^{\ell+1}\ma_2$ if it is $\mb$. By
+symmetry, no exchange involving $\ma_3$ or $\ma_4$ is admissible either. The only remaining
+transpositions exchange $\mc$ with a neighboring $\mb$ between $\ma_2$ and $\ma_3$; these stay
+within the family and connect all its words. Finally, $\mb^{3\ell-1}\ma^{4}\mc$ contains no factor
+$\ma\,\mb^{k}\ma$ with $k\ge1$.
+\end{proof}
+
+In fact, the contents for which the graph is disconnected can be determined completely. Consider
+content $(p,q,e)$, consisting of $p$ letters $\ma$, $q$ letters $\mb$ and $e\ge1$ letters $\mc$,
+and set
+\[
+\lambda=\min\{i\in A:\{i\}\text{ is a band of }A\},\qquad k_*=\min K,\qquad
+h=\min\{i:i,i+1\in A\},
+\]
+with $\min\emptyset=\infty$. Comparisons use the extended nonnegative integers.
+In particular, a finite $q$ never reaches an infinite threshold, and $q<2h$ always
+holds if $h=\infty$. Note that $\lambda=0$ if $1\in K$.
+
+\begin{theorem}[Exact connectivity criterion]\label{thm:eqexact}
+Let $K\subseteq\{1,2,3,\dots\}$ and $e\ge1$. Then the graph for content $(p,q,e)$ is disconnected
+if and only if
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $p\ge2e+2$ and $q\ge(e+1)\lambda+ek_*$, or
+\item $p=3$, $e=1$ and $0<q<2h$.
+\end{enumerate}
+\end{theorem}
+
+For example, for $K=\{2,4\}$ the graph is disconnected precisely when $p\ge2e+2$ and $q\ge5e+3$,
+as for content $(4,8,1)$ above. For $K=\{1\}$, $p=3$ and $e=1$, it is disconnected for $q=1,2,3$
+(as in Proposition~\ref{prop:eqneutral}(b)) and connected for $q\ge4$.
+
+\smallskip
+\noindent\emph{Components without flips.}
+Number the \emph{bins} before, between and after the letters $\ma$ of a word from $0$ to $p$, and
+let $z_i$ and $x_i$ denote the numbers of letters $\mb$ and $\mc$ in bin $i$. Bins $0$ and $p$
+are \emph{outer} and the others are \emph{inner}; a word is admissible if and only if $z_i\in A$
+for every inner bin $i$ with $x_i=0$. For a fixed vector $x=(x_0,\dots,x_p)$, let $I_i=\N$ if bin
+$i$ is outer or $x_i>0$, and otherwise let $I_i$ be the band of $A$ containing $z_i$. Deleting the
+indices $i$ with $|I_i|=1$ splits $\{0,\dots,p\}$ into maximal runs of consecutive indices, the
+\emph{compartments}. Call two admissible words \emph{slide-equivalent} if they are joined by
+transpositions involving a letter $\mb$. A slide class is determined by $x$, the intervals $I_i$
+and the sums $S_J=\sum_{i\in J}z_i$ over the compartments $J$. Indeed, within each bin all orders
+of its letters are connected, and a letter $\mb$ can be moved across a neighboring $\ma$ whenever
+the resulting loads are allowed; this follows from Lemma~\ref{lem:loads} (or, equivalently,
+Proposition~\ref{prop:slides} with $\mb$ in the role of $\mo$).
+Conversely, these data are invariant: exchanging $\mb$ and $\mc$ changes neither $x$ nor $z$, and
+moving a letter $\mb$ across an $\ma$ changes the loads of two neighboring bins by one, which keeps
+every load $z_i$ of an inner bin with $x_i=0$ in its band and is impossible if $|I_j|=1$ for one of
+the two bins $j$; hence no load moves between compartments, and the sums $S_J$ are preserved.
+
+Call a letter $\mc$ \emph{free} if removing it from its bin leaves an allowed bin. A free letter
+$\mc$ can be moved to any bin without changing $z$, by reordering within bins and crossing
+successive letters $\ma$. A slide class is \emph{trapped} if none of its words has a free letter
+$\mc$. This property depends only on the class: the class is trapped if and only if all letters
+$\mc$ lie in distinct inner bins and, for each such bin $i$ in its compartment $J$,
+\begin{equation}\label{eq:trap}
+\Bigl[\max\Bigl(0,S_J-\sum_{j\in J\setminus\{i\}}\sup I_j\Bigr),\;
+      S_J-\sum_{j\in J\setminus\{i\}}\min I_j\Bigr]\cap A=\emptyset,
+\end{equation}
+where an unbounded interval has supremum $+\infty$ and the lower endpoint is
+zero if the sum of upper endpoints is infinite. Indeed, the displayed interval consists of all
+values attained by $z_i$ in the class, since a sum of integer intervals is an integer interval. A
+trapped class admits no transposition of $\ma$ and $\mc$, and is therefore a component.
+
+\begin{lemma}\label{lem:trap}
+There is a trapped class if and only if condition \textup{(i)} of Theorem~\ref{thm:eqexact} holds.
+\end{lemma}
+
+\begin{proof}
+In a trapped class, the compartment of each letter $\mc$ contains neither an outer bin nor another
+letter $\mc$, since either would allow $z_i=0$ in~\eqref{eq:trap}. Thus the $e$ compartments
+containing the letters $\mc$ are separated from one another and from the outer bins by at least
+$e+1$ bins $j$ with $|I_j|=1$, whose loads are isolated elements of $A$; these bins contain at
+least $(e+1)\lambda$ letters $\mb$. The $e$ bins containing $\mc$ hold loads in $K$, hence at least
+$ek_*$ additional letters $\mb$, and all $2e+1$ of these bins are inner, so $p-1\ge2e+1$.
+Conversely, if (i) holds, fill the inner bins $1,\dots,2e+1$ alternately with $\mb^\lambda$ and
+$\mb^{k_*}\mc$, starting and ending with $\mb^\lambda$, place the remaining letters $\mb$ in bin
+$0$, and leave all other bins empty. This defines a trapped class.
+\end{proof}
+
+\begin{proposition}\label{prop:free}
+If $e\ge2$, or $1\in A$, or $p\le2$, then all words outside trapped classes form a single
+component. For $p=3$ and $e=1$, take the path on the vertices $0,1,\dots,q$ and delete the edges
+$\{j-1,j\}$ with
+\[
+1\le j\le q,\qquad j\le h,\qquad q-j<h .
+\]
+Then two words are in the same component if and only if their values of $z_0+z_1$ lie in the same
+component of the remaining graph.
+\end{proposition}
+
+\begin{proof}
+Start with a free letter $\mc$, using slides to expose one if necessary. If $1\in A$, take it
+successively to bins $1,\dots,p$, emptying each bin of its letters $\mb$ into bin $0$
+by moving them one at a time through the already cleared bins; those bins only take loads $0$ and
+$1$, while the current bin contains $\mc$ until it is empty. Afterward, all letters $\mc$ can be
+moved to bin $0$.
+
+If $e\ge2$, choose another letter $\mc$, say in bin $i$. If $i>0$, move the free letter $\mc$ to
+bin $i-1$ and transfer the entire load $z_i$ into that bin; both bins contain a letter $\mc$
+throughout the transfer. The letter $\mc$ remaining in bin $i$ is now free, and the one in bin
+$i-1$ takes the role of the chosen letter. Repeating down to bin $0$ frees both letters.
+We then bring them to bin $p$ and repeat the same
+procedure from $p$ down to $0$. This clears all loads outside bin $0$, and all letters $\mc$ are now free. If
+$p\le2$, a single free letter $\mc$ suffices even when $1\notin A$, since it can protect the only
+inner bin (if present) throughout the transfer.
+
+It remains to consider the case $p=3$ and $e=1$. For a fixed value $j=z_0+z_1$, clear each inner
+bin into the adjacent outer bin while protecting it with the letter $\mc$; if this letter is
+initially confined to an inner bin, clear that bin first. This connects all words with value $j$. To decrease $j$ by one, a letter $\mb$ must pass from bin
+$1$ to bin $2$. At least
+one of these two bins does not contain $\mc$ and must therefore take two consecutive loads in $A$;
+hence $j\ge h+1$ or $q-j\ge h$. Conversely, in the first case we use $\mc$ to fill bin $1$ up to
+$h+1$ from the left, then move $\mc$ to bin $2$ and perform the transfer. In the second case we
+fill bin $2$ up to $h$ from the right, move $\mc$ to bin $1$, bring in one letter $\mb$ from the
+left, and perform the transfer. These moves yield precisely the edges that remain.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eqexact}]
+There is always an admissible word with all letters $\mb$ and $\mc$ in bin $0$, and it lies in no
+trapped class; hence a trapped class disconnects the graph, and by Lemma~\ref{lem:trap} this occurs
+precisely under~(i). If $e\ge2$, or $1\in A$, or
+$p\le2$, then by Proposition~\ref{prop:free} the graph is connected if and only if~(i) fails; in
+these cases~(ii) also fails, since $1\in A$ implies $h=0$. If $p=3$ and $e=1$, then condition~(i)
+fails, and by Proposition~\ref{prop:free} every edge is deleted if $h=\infty$, so disconnection is equivalent to $q>0$.
+For finite $h$, the graph is disconnected if and only if at least one
+edge is deleted, that is, if and only if some $j$ satisfies $\max(1,q-h+1)\le j\le\min(q,h)$,
+which is equivalent to $0<q<2h$. In the remaining case $e=1$, $1\notin A$ and $p\ge4$, we have
+$\lambda=0$ and $k_*=1$, so~(i) holds whenever $q\ge1$, whereas for $q=0$ there is no forbidden
+factor and the graph is connected.
+\end{proof}
+
+
+The contents in Proposition~\ref{prop:eqneutral}(c) are not the shortest possible in general. In a
+word over $\{\ma,\mb,\mc\}$, we call the factors between two consecutive letters $\ma$ its
+\emph{inner gaps}; a word is admissible if and only if the length of every inner gap without $\mc$
+belongs to $A$.
+
+\begin{proposition}\label{prop:shortest}
+Let $K\subseteq\{1,2,3,\dots\}$, $A=\N\setminus K$, and consider the graphs of
+Proposition~\ref{prop:eqneutral}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The graph is connected for every content with at least one letter $\mc$ and at most two
+letters $\ma$, and for every content without the letter $\mb$.
+\item Let $1\notin K$, and let $w$ be an admissible word with $p$ letters $\ma$, $q$ letters
+$\mb$ and $e\ge1$ letters $\mc$ that is not connected to $\mb^{q}\ma^{p}\mc^{e}$. Then $w$ has
+two inner gaps without $\mc$ whose lengths are isolated elements of $A$ and, between them, an
+inner gap that contains a letter $\mc$ and whose number of letters $\mb$ belongs to $K$.
+\item If $\ell,\ell'\ge1$ are isolated in $A$ and $k'\in K$, then the $k'+1$ words
+$\ma\,\mb^{\ell}\ma\,\mb^{i}\mc\,\mb^{k'-i}\ma\,\mb^{\ell'}\ma$ with $0\le i\le k'$ form a
+component.
+\end{enumerate}
+Consequently, if $A$ has an isolated element, the minimum length of a content with at least
+one $\mc$ and a disconnected graph is $5$ if $1\in K$ and $2\lambda+k_*+5$ if $1\notin K$,
+using the notation of Theorem~\ref{thm:eqexact}. The contents $(3,1,1)$ and
+$(4,2\lambda+k_*,1)$ attain these minima, respectively.
+\end{proposition}
+
+For $K=\{2,4\}$, the smallest length is $13$, attained in Proposition~\ref{prop:eqneutral}(c); for
+$K=\{2,3,5\}$ it is $15$, whereas Proposition~\ref{prop:eqneutral}(c) gives length $16$.
+
+\begin{proof}
+(a) Apply Theorem~\ref{thm:eqexact} when $e\ge1$. If $q=0$, all words are admissible.
+
+(b) By Proposition~\ref{prop:free} the word must be in a trapped class.
+The compartment of any $\mc$ is bounded on both sides by singleton bins, as in the
+proof of Lemma~\ref{lem:trap}. Their loads are isolated allowed values.
+The bin containing $\mc$ has load in $K$, since otherwise $\mc$ would be free.
+
+(c) The argument is identical to that for Proposition~\ref{prop:eqneutral}(c). Exchanging $\ma_1$
+with the letter after it, or $\ma_2$ with the letter before it, creates a factor
+$\ma\,\mb^{\ell-1}\ma$. Exchanging $\ma_2$ with the letter after it creates $\ma_2\mb^{k'}\ma_3$ if
+that letter is $\mc$, and $\ma_1\mb^{\ell+1}\ma_2$ if it is $\mb$. Exchanges involving $\ma_3$ or
+$\ma_4$ are excluded symmetrically, with $\ell'$ in place of $\ell$, and the only remaining
+transpositions exchange $\mc$ with a neighboring $\mb$ between $\ma_2$ and $\ma_3$.
+
+For the final statement, suppose that $A$ has an isolated element. If $1\in K$, then any content
+with at least one $\mc$ and at most four letters has at most two letters $\ma$ or no letter $\mb$,
+so its graph is connected by~(a), whereas the graph for $(3,1,1)$ is disconnected by
+Proposition~\ref{prop:eqneutral}(b). Now suppose $1\notin K$. Since $0,1\in A$, every isolated
+element of $A$ is positive and at least $\lambda$. Any word as in~(b) has at least three inner gaps,
+hence at least four letters $\ma$, at least $2\lambda+k_*$ letters $\mb$, and at least
+one $\mc$. By~(c) with
+$\ell=\ell'=\lambda$ and $k'=k_*$, the graph for content $(4,2\lambda+k_*,1)$ has a component
+that does not contain the admissible word $\mb^{2\lambda+k_*}\ma^{4}\mc$.
+\end{proof}
+
+\subsection{Two filler letters}\label{sec:fillers}
+We return to the notation of Section~1 and introduce $\mpp$ as a second filler letter.
+We consider adjacent transpositions of words over $\{\mg,\md,\mo,\mpp\}$ that avoid all
+factors $\mg W\md$ with $W\in\{\mo,\mpp\}^{k}$ for $k\in K$, where $0\notin K$.
+Let $\varphi$ be the map replacing every $\mpp$ by
+$\mo$. For a word $w$ such that $\varphi(w)$ lies in a jam $\cJ(\ell,t,r,s)$ with $h$ blocks, the
+letters $\mg,\md$ of the blocks split $w$ into $2h+1$ factors (corresponding to $u$, $\mo^{\ell_1}$,
+$\mo^{t_1},\dots,\mo^{\ell_h}$, $v$ in~\eqref{eq:jam}), which we call the \emph{chambers} of $w$.
+The extension of Theorem~\ref{thm:main} is routine:
+
+\begin{proposition}\label{prop:fillers}
+Two admissible words $w,w'$ of the same content are connected if and only if $\varphi(w)$ and
+$\varphi(w')$ lie in the same component of $\G_K(a,b,c)$, where $b$ is the total number of
+letters $\mo$ and $\mpp$, and, if this component is a jam,
+corresponding chambers of $w$ and $w'$ contain the same number of letters $\mpp$.
+\end{proposition}
+\begin{proof}
+Exchanging $\mo$ and $\mpp$ is always admissible and leaves $\varphi(w)$ unchanged; any other
+exchange of neighboring letters is admissible for $w$ if and only if the corresponding exchange is
+admissible for $\varphi(w)$. Thus $\varphi$ maps each path to a walk (after consecutive repetitions are removed), and every path starting at
+$\varphi(w)$ lifts to a path starting at $w$. In particular, the component of $\varphi(w)$ is
+invariant. In a jam, no flip is admissible (Lemma~\ref{lem:closed}), and any slide at a letter of a
+block would change the gap of a tight bond; hence no letter $\mo$ or $\mpp$ crosses a letter of a
+block, so the number of letters $\mpp$ in each chamber is invariant.
+
+Conversely, by lifting paths we may assume that $\varphi(w)=\varphi(w')=u_0$ for a word $u_0$ of
+our choice in the component. Letters inside any maximal factor in $\{\mo,\mpp\}^*$ can be permuted
+arbitrarily. For the main component, take $u_0=m_0$; then $w=W\mg^a\md^c$ with
+$W\in\{\mo,\mpp\}^{b}$, and we are done. For a jam, take $u_0$ with $u=\mo^{r}\mg^{a-h}$ and
+$v=\md^{c-h}\mo^{s}$ in~\eqref{eq:jam}; then each chamber has at most one nonempty run of letters $\mo,\mpp$. For a wall $\cW_B$, take $u_0=\mo^{b-g}\mg^{a}\mo^{g}\md^{c}$ with $g=\min B$,
+so that $w=W_1\mg^aW_2\md^c$. If $b=g$, then $W_1$ is empty. If $b>g$, recall that $g+1\in B$: the
+last letter of $W_1$ can be moved across $\mg^a$, and afterward the first letter of the factor
+between $\mg^a$ and $\md^c$ can be moved back across $\mg^a$. Combined with permutations inside
+$W_1$ and $W_2$, this exchanges any letter of $W_1$ with any letter of $W_2$.
+\end{proof}
+
+Constraining a general middle word (rather than its length) leads outside the setting of
+Section~\ref{sec:setting}, and we do not study it here.
+
+\subsection{Constraints on both ordered pairs}
+Let $K,K'\subseteq\{1,2,3,\dots\}$, and let $\G_{K,K'}(a,b,c)$ be the graph of adjacent
+transpositions on the words of content $(a,b,c)$ avoiding $\mg\,\mo^{k}\md$ for $k\in K$ and
+$\md\,\mo^{k}\mg$ for $k\in K'$. Set $A=\N\setminus K$ and $A'=\N\setminus K'$; thus
+$0\in A\cap A'$. This is the setting of Section~\ref{sec:setting} with
+$C=\{(\mg,\md),(\md,\mg)\}$, $A_{\mg\md}=A$ and $A_{\md\mg}=A'$. The bonds are the indices
+$1\le i\le m-1$ with $x_i\ne x_{i+1}$, which we call \emph{boundaries} here. A boundary is
+\emph{low} if its band contains $0$ and \emph{high} otherwise.
+
+\begin{proposition}\label{prop:twosided}
+Suppose that neither $A$ nor $A'$ has an isolated element (in particular $1\notin K\cup K'$).
+Then the components of $\G_{K,K'}(a,b,c)$ are
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item for every skeleton $x$ with at least one boundary and every choice of a band not containing
+$0$ for each boundary of $x$, the set of all admissible words with this skeleton and these
+bands, if it is nonempty;
+\item the set of all admissible words that have no boundary or at least one low boundary.
+\end{enumerate}
+\end{proposition}
+
+For $K'=\emptyset$, every boundary $\md\mg$ is low, the sets in~(i) are the walls, and we recover
+the case of Theorem~\ref{thm:main} in which $A$ has no isolated element.
+
+\begin{proof}
+By hypothesis, no bond is ever tight, so $[0,m]$ is the only compartment of every admissible word,
+and by Proposition~\ref{prop:slides} two admissible words are joined by slides if and only if they
+have the same skeleton and the same bands. A flip at $i$ requires $x_i\ne x_{i+1}$ and $z_i=0$,
+that is, a boundary with gap $0$, which is necessarily low. Hence no flip is possible at a word
+whose boundaries are all high, so the nonempty sets in~(i) are connected components. It remains to
+show that every word $w$ as in~(ii) is connected to $m_0=\mo^b\mg^a\md^c$.
+
+By Proposition~\ref{prop:slides}, $w$ is connected to its \emph{normal form}, namely the word with
+the same skeleton and bands in which every boundary gap is the minimum of its band, $z_i=0$ at all
+other indices $i\ge1$, and $z_0$ holds the remaining letters $\mo$. We argue by induction on the
+number of high boundaries and, for a fixed number, on the smallest distance $|i-j|$ between a low
+boundary $i$ and a high boundary $j$.
+
+Suppose first that $w$ has a high boundary, and choose a low boundary $i$ and a high boundary $j$
+minimizing $|i-j|$; assume $j>i$, the other case being symmetric. Then no index strictly between
+$i$ and $j$ is a boundary. Pass to the normal form, in which $z_i=0$, and flip at $i$. In the new
+skeleton, index $i$ is again a boundary, with gap $0\in A\cap A'$; an index $i'\in\{i-1,i+1\}$ with
+$1\le i'\le m-1$ is a boundary of the new skeleton if and only if it was not a boundary of the old
+one, in which case its gap is $0$ by definition of the normal form; and all other indices keep
+their status and gaps. Thus the flip is admissible, and in the new word $i$ is a low boundary. If
+$i+1=j$, the high boundary $j$ disappears and no high boundary is created. If $i+1<j$, then $i-1$ is not a
+high boundary by the minimality of $|i-j|$, so the high boundaries are unchanged and $i+1$ is a
+low boundary at distance $j-i-1$ from $j$. In both cases,
+the induction hypothesis applies.
+
+Suppose finally that $w$ has no high boundary. Its normal form is $\mo^{b}x$, where $x$ is the
+skeleton. Exchanging two neighboring distinct letters of $x$ keeps all gaps $z_1,\dots,z_{m-1}$
+equal to $0$, so the resulting word is admissible; sorting $x$ by such exchanges leads to $m_0$.
+\end{proof}
+
+\begin{remark}\label{rem:twosided}
+The hypothesis cannot simply be dropped. For $K=K'=\{1\}$, the admissible words of content
+$(1,1,1)$ are $\mo\mg\md$, $\mo\md\mg$, $\mg\md\mo$ and $\md\mg\mo$; their unique boundary has gap
+$0$, so all four belong to the set~(ii) of Proposition~\ref{prop:twosided}, yet the only admissible
+transpositions are $\mo\mg\md\leftrightarrow\mo\md\mg$ and $\mg\md\mo\leftrightarrow\md\mg\mo$,
+yielding two components. For $K=K'=\{2,4\}$, the words $\mo\,\mg\,\mo^{3}\md$ and
+$\mg\,\mo^{3}\md\,\mo$ of content $(1,4,1)$ have the same skeleton and band $\{3\}$ at their unique
+boundary, so they belong to the same set~(i), yet each is an isolated vertex.
+\end{remark}
+
+\subsection{Open cases}
+In the setting of Section~\ref{sec:setting}, Proposition~\ref{prop:slides} reduces the
+description of the components to determining which slide classes are joined by flips.
+Theorem~\ref{thm:main} answers this for two species with one constrained ordered pair allowing
+gap $0$, and Proposition~\ref{prop:twosided} does so for two constrained ordered pairs without
+isolated allowed gaps. The following case seems the natural next step.
+
+\begin{question}\label{q:twosided}
+Describe the components of the graphs $\G_{K,K'}(a,b,c)$ for arbitrary
+$K,K'\subseteq\{1,2,3,\dots\}$.
+\end{question}
+
+What is missing is a general description when $\N\setminus K$ or $\N\setminus K'$ has isolated
+elements. Isolated elements alone are not the obstacle: for $K'=\emptyset$ the graphs are those of
+Theorem~\ref{thm:main} regardless of $K$, and the case $K=\emptyset$ is symmetric. By
+Remark~\ref{rem:twosided}, the description of Proposition~\ref{prop:twosided} does not extend to
+$K=K'=\{1\}$ or to $K=K'=\{2,4\}$.
+
+For equal end letters, Theorem~\ref{thm:eqexact} decides connectivity for every
+content with $e\ge1$. Proposition~\ref{prop:free} leaves a finer question when
+$e=1$, $1\in K$, $p\ge4$ and $q\ge1$. Which nontrapped slide classes communicate?
+
+In summary, for a single ordered pair of distinct species, positive isolated gaps
+control the proliferation of components. The mass estimate shows why this need
+not cause a substantial loss of admissible words from the main component.
+
+
+\appendix
+\section{Computer checks}\label{sec:comp}
+\emph{Finite checks.}
+All verification scripts and the Lean~4 project described below are included in the supplementary archive.
+The supplementary program \texttt{verify.py} constructs adjacent swaps directly on
+strings. For each of the $64$ subsets of $\{1,\ldots,6\}$ and every content of length
+at most $9$, it compares each predicted component with a breadth-first search,
+evaluates the coefficient formula independently and checks the mass bound.
+The run covered $14\,080$ graphs, $1\,587\,968$ vertices, and $17\,120$ components.
+No discrepancy was found.
+
+The Python scripts in the directory \texttt{program\_P} of the supplementary archive
+check the mass bound on $5\,940$ graphs and the
+two inequalities of Corollary~\ref{cor:mass} on $196\,416$ sets of parameters.
+They also test the neutral-letter construction on selected digraphs, including
+three explicit obstructions, and compare Theorem~\ref{thm:eqexact} with
+$8\,785$ finite graphs. Their random tests use a fixed seed.
+These computations are finite checks. No proof depends on them.
+
+\emph{Lean formalization.}
+The accompanying Lean project (version~0.19.0) formalizes the statements
+of all 25 numbered theorems, propositions, lemmas, and corollaries in this
+extended version. Some formal proofs use different arguments.
+The theorem map links each result to its Lean declarations.
+
+OpenAI's Codex helped write, extend, and debug the Lean proofs.
+Anthropic's Claude helped develop earlier proofs and the verification script.
+The proofs were checked with Lean~4.24.0 and Mathlib~v4.24.0.
+The project includes build instructions and an axiom report for each theorem.
+
+\section*{Declaration of generative AI use}
+The author used AI tools, including OpenAI's Codex and Anthropic's Claude,
+to develop conjectures, examples, and proofs, write verification code,
+and draft the manuscript.
+This AI-assisted work included the mass estimate and the criteria for neutral letters and equal end letters.
+Those AI tools also helped draft the schematic figures, develop the Lean formalization described above, and audit the results.
+Google's Gemini assisted with English editing.
+The author takes full responsibility for the paper.
+
+\raggedbottom
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

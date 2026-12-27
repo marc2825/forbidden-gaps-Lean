@@ -1,0 +1,1622 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Distances between words with forbidden gaps under adjacent transpositions},
+  pdfauthor={Masahiro Kono},
+  pdfkeywords={combinatorics on words, words avoiding factors, adjacent transpositions, combinatorial reconfiguration, graph distance, diameter}}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\DeclareRobustCommand{\mg}{\mathtt{L}}
+\DeclareRobustCommand{\mo}{\mathtt{o}}
+\DeclareRobustCommand{\md}{\mathtt{R}}
+\DeclareRobustCommand{\mx}{\mathtt{x}}
+\DeclareRobustCommand{\ma}{\mathtt{a}}
+\DeclareRobustCommand{\mb}{\mathtt{b}}
+\DeclareRobustCommand{\mc}{\mathtt{c}}
+\DeclareRobustCommand{\mpp}{\mathtt{p}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\G}{G}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\Iso}{\operatorname{Iso}^{+}}
+
+\title[Distances between words with forbidden gaps]{Distances between words with forbidden gaps
+under adjacent transpositions}
+\author{Masahiro Kono}
+\address{The University of Tokyo}
+\email{marckono2825@g.ecc.u-tokyo.ac.jp}
+\email{marckono2825@gmail.com}
+\date{Version 1.0.0, December 2026}
+\subjclass[2020]{Primary 68R15; Secondary 05C12, 05A05}
+\keywords{combinatorics on words, words avoiding factors, adjacent transpositions, combinatorial reconfiguration, graph distance, diameter}
+
+\begin{document}
+
+\begin{abstract}
+How much can a forbidden factor lengthen a shortest sequence of adjacent swaps?
+Fix the multiplicities $a,b,c$ of $\mg,\mo,\md$ and exclude every word containing
+$\mg\mo^k\md$ for $k$ in a fixed set $K$ of positive integers.
+We compare distances in the component containing the sorted word
+$\mo^b\mg^a\md^c$ with unrestricted distances. The diameter of this component
+is at most $18$ times the unrestricted diameter. For nonempty $K$, the
+largest increase in pairwise distance over all multiplicities with $a+b+c=n$ is
+linear in $n$ if two consecutive nonnegative integers lie outside $K$,
+and quadratic otherwise. The largest increase in diameter has the same
+order, except when the allowed gaps (the nonnegative integers outside $K$)
+form an interval containing $0$ and $1$.
+In that case the diameter stays unchanged. The linear bound follows by
+factoring an unrestricted shortest path into three stages and simulating
+each stage with controlled additional cost.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Forbidding factors can separate words of equal content into different components.
+Even when two words remain connected, every legal route between them may require
+a long detour. We quantify that detour for one family of forbidden factors. Fix a set
+$K\subseteq\{1,2,\dots\}$, let $\N=\{0,1,2,\dots\}$, and let $A=\N\setminus K$ be the set of
+\emph{allowed gaps}; thus $0\in A$. A word over $\{\mg,\mo,\md\}$ is
+\emph{$K$-admissible} if it has no factor $\mg\,\mo^{k}\md$ with $k\in K$. For a content
+$(a,b,c)$, let $\G_K(a,b,c)$ be the graph on the admissible words with $a$ letters $\mg$, $b$
+letters $\mo$ and $c$ letters $\md$, where two words are adjacent if they differ by transposing
+two neighboring letters, and let $d_K$ denote its graph distance. For $K=\emptyset$, every word
+is admissible, and $d_\emptyset(w,w')$ is the number of inversions between $w$ and $w'$---that is,
+pairs of letters occurring in different orders in $w$ and $w'$ when equal letters are matched in
+order; the diameter of $\G_\emptyset(a,b,c)$ is $ab+bc+ca$.
+
+This paper is a companion to~\cite{comp}, which determines the connected components of
+$\G_K(a,b,c)$ for every $K$. Besides a unique \emph{main} component $\cM$ containing
+$\mo^{b}\mg^{a}\md^{c}$, the only other components are \emph{walls} and \emph{jams}, in which no
+letter $\mg$ can pass a letter $\md$. By~\cite[Corollary~1.3]{comp}, the largest number of
+components over contents of length $n=a+b+c$ grows exponentially with $n$ if and only if $A$
+contains an isolated element $\ell\ge1$. Inside walls and jams, distances coincide with those in
+$\G_\emptyset(a,b,c)$ (Section~\ref{sec:conv}), whereas in the main component this fails for every
+nonempty $K$. Here we determine the order of magnitude of the excess $d_K-d_\emptyset$ in the
+main component for every $K$.
+
+For $n\ge1$, let $\Delta_K(n)$ be the largest value of $d_K(u,v)-d_\emptyset(u,v)$ over all pairs
+$u,v$ of length $n$ in the same main component, and let $E_K(n)$ be the largest value of
+$\operatorname{diam}\cM-(ab+bc+ca)$ over all contents $(a,b,c)$ with $a+b+c=n$. Thus $\Delta_K(n)$
+and $E_K(n)$ measure the maximum excess of a pairwise distance and of a diameter, respectively. The
+maximal sets of consecutive integers in $A$ are its \emph{bands}; we say that $A$ has a
+\emph{consecutive pair} if it contains two consecutive integers.
+
+\begin{theorem}[Orders of the two excesses]\label{cor:metric-orders}
+For a fixed set $K\subseteq\{1,2,\dots\}$, the maximum pair excess
+$\Delta_K(n)$ and diameter excess $E_K(n)$ have the following orders.
+\begin{center}\normalfont
+\begin{tabular}{lcc}
+\toprule
+Case & $\Delta_K(n)$ & $E_K(n)$\\
+\midrule
+$K=\emptyset$ & $0$ & $0$\\
+$A=[0,s]$, $1\le s<\infty$ & $\Theta(n)$ & $0$\\
+$A$ has a consecutive pair and at least two bands & $\Theta_K(n)$ & $\Theta_K(n)$\\
+$A$ has no consecutive pair & $\Theta(n^2)$ & $\Theta(n^2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The zero entries hold for every length, while the growth assertions hold
+for all sufficiently large lengths; this threshold may depend on $K$. The implied
+constants in $\Theta$ are absolute, whereas those in $\Theta_K$ may depend on $K$.
+\end{theorem}
+
+Thus isolated positive gaps govern component counts, while consecutive allowed
+gaps govern the order of the distance increase. Two examples illustrate the distinction.
+For $K=\{2,4\}$, there can be exponentially many components, but the excess is linear.
+For $A=\{0\}$, all admissible words of each content lie in one component,
+yet the excess can be quadratic.
+
+The main upper bound splits an unrestricted geodesic into three legs
+(Lemma~\ref{lem:metric-median}); along each leg, only one letter moves relative to the other two.
+We simulate each leg with linear extra cost: directly when $1\in A$, and with the help of
+fixed end words otherwise. The lower bounds use forced intermediate configurations.
+In particular, Proposition~\ref{prop:four} gives a linear lower bound with
+leading coefficient four for $K=\{2\}$.
+
+\emph{Related work.} For the unrestricted graph $\G_\emptyset$, see the survey~\cite{Mue23}; its
+distance---the minimum number of adjacent transpositions between two words with repeated
+letters---is discussed in~\cite{Cic20}. Matching occurrences of each letter in order identifies
+$\G_\emptyset(a,b,c)$ with the graph of linear extensions of three disjoint chains under adjacent
+transpositions; the maximum distance between two linear extensions of a poset is studied
+in~\cite{BM08}. Without constraints on configurations, the minimum number of swaps transforming one
+arrangement of colored tokens on a graph into another is the colored token swapping
+problem~\cite{YHKKOSUU18}. For further related work on constrained reconfiguration and gap
+constraints, see~\cite[Section~1.4]{comp}.
+
+\emph{Organization.} Section~\ref{sec:prelim} recalls the classification of components
+from~\cite{comp} and fixes notation.
+Sections~\ref{sec:packing}--\ref{sec:orders} establish the upper and lower bounds.
+Section~\ref{sec:dist-open} treats ratios and exact examples.
+Appendices~\ref{app:parking}--\ref{app:gap-one} give the path constructions.
+Appendix~\ref{sec:comp} describes the computational checks.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Words and components}
+Throughout, $K\subseteq\{1,2,\dots\}$ and $A=\N\setminus K$. For a content $(a,b,c)$, we write
+$n=a+b+c$ and $m=a+c$. The letters $\mg$ and $\md$ are called \emph{left} and \emph{right
+particles}, and $\mo$ a \emph{vacancy}. The band of $A$ containing $0$ is denoted by $B_0$; an
+element $\ell\in A$ is \emph{isolated} if $\{\ell\}$ is a band, and $\Iso(A)$ is the set of
+isolated elements $\ell\ge1$ of $A$. We write $|u|_{\mo}$ for the number of letters $\mo$ in a
+word $u$.
+
+\begin{itemize}[leftmargin=2em, itemsep=0.5em]
+\item The \emph{wall} $\cW_I$, where $I$ is a band of $A$ with
+$|I|\ge 2$ and $0\notin I$, is the set of words
+$u\,\mg\,\mo^{z}\md\,v$ of content $(a,b,c)$ with
+$u\in\{\mg,\mo\}^*$, $v\in\{\mo,\md\}^*$ and $z\in I$. (In~\cite{comp} the band is denoted
+by $B$; here $B$ is reserved for $ab+bc+ca$.)
+
+\item The \emph{jam} $\cJ(\ell,t,r,s)$ is the set of words of
+content $(a,b,c)$ of the form
+\begin{equation}\label{eq:jam}
+\begin{gathered}
+u\;\mg\,\mo^{\ell_1}\md\;\mo^{t_1}\;
+\mg\,\mo^{\ell_2}\md\;\mo^{t_2}\cdots
+\mo^{t_{h-1}}\;\mg\,\mo^{\ell_h}\md\;v,\\
+u\in\{\mg,\mo\}^*,\quad |u|_{\mo}=r,\qquad
+v\in\{\mo,\md\}^*,\quad |v|_{\mo}=s,
+\end{gathered}
+\end{equation}
+where $h\ge 1$, $\ell=(\ell_1,\dots,\ell_h)\in\Iso(A)^h$,
+$t=(t_1,\dots,t_{h-1})$ with all $t_i\ge 1$, and $r,s\in\N$.
+\end{itemize}
+
+\begin{theorem}[{\cite[Theorem~1.1]{comp}}]\label{thm:main}
+Let $K\subseteq\{1,2,3,\dots\}$ be arbitrary and $(a,b,c)\in\N^3$. The connected components of
+$\G_K(a,b,c)$ are exactly
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item the nonempty walls $\cW_I$;
+\item the nonempty jams $\cJ(\ell,t,r,s)$;
+\item the set $\cM$ of all admissible words lying in no
+wall and no jam, which contains $m_0=\mo^{b}\mg^{a}\md^{c}$.
+\end{enumerate}
+\end{theorem}
+
+We call $\cM$ the \emph{main component}; a \emph{main word} is a word in $\cM$, and a \emph{main
+pair} is a pair of words in the same main component.
+
+\subsection{Gaps, slides and flips}
+Every word $w$ can be written uniquely as
+\[
+w=\mo^{z_0}x_1\mo^{z_1}x_2\cdots x_m\mo^{z_m},\qquad x_i\in\{\mg,\md\},\ z_i\in\N .
+\]
+We call $x=x_1\cdots x_m$ the \emph{skeleton} and $z=(z_0,\dots,z_m)$ the \emph{gap vector}
+of $w$. An index $i\in\{1,\dots,m-1\}$ is a \emph{bond} of $w$ if $x_ix_{i+1}=\mg\md$; all other
+indices in $\{0,\dots,m\}$ are \emph{free}. Thus $w$ is admissible if and only if $z_i\in A$ for
+every bond $i$. Two consecutive indices are never both bonds, and $0$ and $m$ are free. For a
+bond $i$ of an admissible word, the band of $A$ containing $z_i$ is called the \emph{band of the
+bond}; the bond is \emph{tight} if its band is $\{z_i\}$ and \emph{loose} otherwise. If
+$\tau_1<\dots<\tau_h$ are the tight bonds, the nonempty integer intervals among
+$[0,\tau_1-1],[\tau_1+1,\tau_2-1],\dots,[\tau_h+1,m]$ (the single interval $[0,m]$ if $h=0$) are
+the \emph{compartments} of $w$; the smallest and largest elements of every compartment are
+free.
+
+An edge of $\G_K(a,b,c)$ at $w$ is of one of two types: a \emph{slide} at $i\in\{1,\dots,m\}$,
+in which $x_i$ is exchanged with a neighboring $\mo$, leaving the skeleton unchanged and changing
+$(z_{i-1},z_i)$ to $(z_{i-1}-1,z_i+1)$ or $(z_{i-1}+1,z_i-1)$; or a \emph{flip} at
+$i\in\{1,\dots,m-1\}$ (possible when $z_i=0$ and $x_i\ne x_{i+1}$), in which $x_i$ and $x_{i+1}$
+are exchanged and the gap vector is unchanged. A slide or flip is \emph{admissible} if it leads
+from an admissible word to an admissible word. For two words $w,w'$ with the same skeleton and
+gap vectors $z,z'$,
+\begin{equation}\label{eq:d0}
+d_\emptyset(w,w')=\sum_{i=0}^{m-1}|D_i|,\qquad D_i=\sum_{j\le i}(z_j-z'_j);
+\end{equation}
+we refer to~\eqref{eq:d0} as the \emph{prefix-sum formula}.
+
+\begin{proposition}[{\cite[Proposition~2.2]{comp}}]\label{prop:slides}
+Let $w$ and $w'$ be admissible words of the same content. Then $w'$ can be reached from $w$ by
+admissible slides if and only if $w$ and $w'$ have the same skeleton, the same band at every
+bond, and the same sum of gaps over every compartment. In this case $w'$ can be reached from
+$w$ by $d_\emptyset(w,w')$ admissible slides; in particular, $d_K(w,w')=d_\emptyset(w,w')$.
+\end{proposition}
+
+The words reachable from $w$ by admissible slides form the \emph{slide class} of $w$.
+
+\begin{lemma}[{\cite[Lemma~2.4(a)]{comp}}]\label{lem:flip}
+A flip that turns a factor $\md\mg$ of an admissible word into $\mg\md$ is admissible.
+\end{lemma}
+\begin{proof}
+After the flip at $i$, index $i$ is a bond with gap $0\in A$, and $i\pm1$ are not bonds.
+\end{proof}
+
+Let $\inv(w)$ denote the number of pairs $i<j$ with $x_i=\md$ and $x_j=\mg$; slides preserve
+$\inv$, whereas each flip changes it by $\pm1$. Let $\sigma(w)$ be the word obtained from $w$ by
+reversing it and exchanging the letters $\mg$ and $\md$. It maps admissible words to admissible
+words and induces a graph isomorphism $\G_K(a,b,c)\to\G_K(c,b,a)$ sending walls to walls and
+jams to jams~\cite[Section~2.3]{comp}, and hence main components to main components.
+
+\subsection{Distances and conventions}\label{sec:conv}
+We write
+\[
+D=d_\emptyset,\qquad B=ab+bc+ca=bm+ac ,
+\]
+and we call $D$ the \emph{ambient distance} and $\G_\emptyset(a,b,c)$ the ambient graph. If two
+admissible words are joined by a path of admissible slides, then $d_K=D$ for them by
+Proposition~\ref{prop:slides}. Every nonempty wall and every nonempty jam is a component of
+$\G_K(a,b,c)$, and no
+flip is admissible at any of its words~\cite[Lemma~3.1]{comp}; hence any two words in the same wall
+or jam are joined by admissible slides, so walls and jams are isometric subgraphs of the ambient
+graph. The remainder of this paper concerns main components.
+
+\emph{Conventions.} The \emph{minority} of a content is $\min(a,c)$. A content is \emph{binary}
+if $abc=0$; then every word is admissible (there is no bond if $ac=0$, and every gap is $0$ if
+$b=0$), so $d_K=D$. A word over two of the three letters is also called \emph{binary}. A bond is
+\emph{packed} if its gap is $0$, and \emph{high} if its gap does not belong to $B_0$; a
+\emph{contact} is a packed bond, that is, a factor $\mg\md$. A skeleton, or a factor without
+vacancies, is \emph{ascending} if it has the form $\mg^i\md^j$ and \emph{descending} if it has
+the form $\md^j\mg^i$ ($i,j\ge0$); a \emph{descent} is an index $i$ with $x_ix_{i+1}=\md\mg$.
+A path is \emph{legal} if all its
+words are admissible. Equal letters are never exchanged, so the $i$-th occurrence of a letter in
+one word of a path corresponds to the $i$-th occurrence of the same letter in every other word of
+the path; we call this the \emph{stable labeling}. When one letter $X$ is singled out as the
+moving letter, the other two letters are \emph{passive}, and the \emph{passive projection} of a
+word is obtained by deleting all occurrences of $X$.
+
+Let $y$ be a factor of an admissible word $w=w'yw''$; the words $w'$ and $w''$ form its
+\emph{exterior}.
+The left cut of $y$ is \emph{free} if the last particle of $w'$ is $\md$ or $w'$ contains no
+particle, and the right cut is free if the first particle of $w''$ is $\mg$ or $w''$ contains no
+particle. No bond joins a factor to its exterior across a free cut, regardless of the letters of
+the factor. Hence, if both cuts of $y$ are free, any legal path from $y$ to a word $y'$ in the
+graph for the content of $y$ yields a legal path of the same length from $w'yw''$ to $w'y'w''$;
+we say that the path \emph{lifts}.
+
+\section{Packing and a uniform quadratic bound}\label{sec:packing}
+\begin{lemma}\label{lem:metric-contact}
+Suppose that $ac>0$ and $w\in\cM$. Then $w$ can be transformed into a word containing the
+factor $\mg\md$ by at most $2b$ admissible slides and at most one admissible flip.
+\end{lemma}
+\begin{proof}
+Take a path to $m_0$ and stop immediately before its first flip, or at $m_0$ if it has no flip.
+Thus, in the initial slide class, some index $i$ of the skeleton with distinct neighboring letters
+can attain gap zero. If $x_ix_{i+1}=\mg\md$, then its gap belongs to $B_0$; we slide this $\mg$ to
+the right until it meets $\md$; the gap to the left of this $\mg$ is free because it is followed
+by $\mg$, and the bond gap decreases through $B_0$. If
+$x_ix_{i+1}=\md\mg$, set $t=z_i$. When $t>0$, the compartment of $i$ cannot consist of $i$ alone,
+since its gap sum is invariant. Because the endpoints of a compartment are free and bonds are
+nonconsecutive, this compartment contains another free index at distance at most two from $i$ (if
+an adjacent index in the compartment is a bond, the next index is free). We transfer all $t$
+vacancies to that index; Proposition~\ref{prop:slides} and the prefix-sum formula yield at most
+$2t$ slides. Finally, we flip the resulting $\md\mg$ by Lemma~\ref{lem:flip}.
+\end{proof}
+
+\begin{theorem}\label{thm:metric-quadratic}
+For every $K\subseteq\{1,2,\ldots\}$ and every content, every $w\in\cM$ is joined to $m_0$ by a
+legal path with at most $5bm$ slides and at most $9ac$ flips. Consequently,
+\[
+ d_K(w,m_0)\le 5bm+9ac\quad(w\in\cM),\qquad
+ bm+ac\le\operatorname{diam}\cM\le 10bm+18ac .
+\]
+In particular, the maximum main-component diameter at length $n$
+is $\Theta(n^2)$, with absolute implicit constants, uniformly in $K$.
+\end{theorem}
+\begin{proof}
+Binary contents are unrestricted (Section~\ref{sec:conv}): a shortest ambient path to $m_0$ uses
+no flips if $ac=0$ and no slides if $b=0$, and has length at most $B$. Assume now that $ac>0$, and
+obtain a contact by Lemma~\ref{lem:metric-contact}. Pack against it the maximal run of $\mg$ to its
+left and the maximal run of $\md$ to its right in the skeleton; each particle brought in changes
+only free gaps, namely gaps between like particles or the gap behind it. The exterior particles,
+if present, are now $\md$ on the left and $\mg$ on the right. If the packed block contains $k$ left
+and $q$ right particles, we sort it to $\md^q\mg^k$ in $kq$ flips.
+
+Next, we sweep to the left while maintaining a descending block and a free right cut; throughout,
+$q$ denotes the current number of right particles in the block. If the next
+particle to the left is $\md$, we translate the entire block left across the intervening vacancies
+and absorb it: for each vacancy, we move the particles of the block left in order, which is legal
+because the block has no internal bond and both exterior gaps are free. If the next particle is
+$\mg$, we bring the block's first $\mg$ to its front in $q$ flips $\md\mg\to\mg\md$, and then bring
+in the maximal left run of $h$ left particles by sliding each against its like neighbor. The new
+exterior cuts are free, so we restore descending order in $(h+1)q$ flips. This step uses
+$(h+2)q\le3hc$ flips; since the runs are disjoint, each sweep uses at most $3ac$ flips in total.
+Once the left end is reached, we reverse the word
+and interchange species, perform the same sweep, and reflect back. This yields $\md^c\mg^a$ with
+vacancies at the two ends. Finally, we move the trailing vacancies across the descending block and
+sort it to reach $m_0$.
+
+We now count the moves. Counting the first contact, the initial and final sorts, and the two
+sweeps, we use at most $1+ac+3ac+3ac+ac\le9ac$ flips. Individual incorporations require at most $bm$
+slides in total, since each particle is brought in individually at most once. During each sweep,
+every translated vacancy is left behind the block for the rest of that sweep, costing at most $m$
+slides. The initial contact and final vacancy transfer each cost at most $bm$ additional slides,
+giving $5bm$ slides in all. Concatenating two such paths yields the diameter upper bound. Finally, the two main corners
+$m_0,\md^c\mg^a\mo^b$ attain ambient distance $B$, and a balanced content gives $B=\lfloor n^2/3\rfloor$.
+\end{proof}
+
+\section{Transport one letter at a time}\label{sec:transport}
+Assume that $A$ contains a consecutive pair. We first factor the ambient distance.
+When $1\in A$, the pair $0,1$ suffices for the direct construction of
+Appendix~\ref{app:gap-one}. Otherwise choose $p\ge2$ with $p,p+1\in A$.
+The construction in this section uses fixed end words to transport letters
+through a sequence of shorter factors.
+
+Label equal letters in order of appearance. Represent the skeleton $x$ as a north-east path in
+which $\mg$ is an east step and $\md$ is a north step. The $j$-th vacancy of a word $u$ is marked
+at the vertex $P_j(u)=(l,r)$, where $l$ and $r$ are the numbers of left and right particles to the
+left of this vacancy. The marks occur in nondecreasing coordinate order and may coincide. If $h_i(x)$ denotes the height of the $i$-th
+east step, then for words $u,v$ of the same content with skeletons $x,y$, writing $f(x,y)$ for the
+unrestricted skeleton distance, we have
+\[
+ f(x,y)=\sum_{i=1}^a|h_i(x)-h_i(y)|,\qquad
+ D(u,v)=f(x,y)+\sum_{j=1}^b\|P_j(u)-P_j(v)\|_1 .
+\]
+Indeed, these two terms count the reversed particle pairs and the reversed pairs involving the
+$j$-th vacancy, respectively.
+
+\begin{lemma}[An unrestricted factorization]\label{lem:metric-median}
+For words $u,v$ of the same content, there are words $z_1,z_2$ on a common skeleton $z$ such that deleting all letters
+$\md$ from $u,z_1$ gives the same word, deleting all letters $\mg$ from $z_2,v$ gives the same
+word, and
+\[
+ D(u,v)=D(u,z_1)+D(z_1,z_2)+D(z_2,v).
+\]
+\end{lemma}
+\begin{proof}
+Let $(l_j,r_j),(l'_j,r'_j)$ be the marks of $u,v$ on $x,y$. Choose a north-east path $t$ passing
+through the points $(l_j,r'_j)$, which are coordinatewise ordered. Let the east-step heights of
+$z$ be the coordinatewise medians of those of $x,y,t$; these medians are nondecreasing and
+therefore define a north-east path. With $h_0=0,\ h_{a+1}=c$, column $l$ of a path is the interval
+$[h_l,h_{l+1}]$, and row $r$ is the interval from $\#\{i:h_i<r\}$ to $\#\{i:h_i\le r\}$, counting
+actual east steps. The two endpoints of each row of $z$ are likewise the medians of the
+corresponding endpoints of the three paths. Indeed, for each threshold, the indices $i$ with
+$h_i<r$ (respectively $h_i\le r$) form an initial segment of $\{1,\dots,a\}$ for each of the three
+paths, and since $h_i(z)$ is the median of the three heights, an index qualifies for $z$ exactly
+when it qualifies for at least two of the paths; hence the length of the segment for $z$ is the
+median of the three lengths.
+
+Place the $j$-th mark of $z_1$ in column $l_j$ of $z$ at the height closest to $r'_j$, and place
+its counterpart in $z_2$ in row $r'_j$ at the abscissa closest to $l_j$. Each placement is ordered
+because both interval endpoints and the coordinate being clamped are nondecreasing with $j$. Since
+the column of $x$ contains $r_j$ and that of $t$ contains $r'_j$, the median column intersects the
+interval between $r_j$ and $r'_j$: two of the three lower endpoints are at most the larger of
+$r_j,r'_j$, and two of the three upper endpoints are at least the smaller. Thus the height chosen for $z_1$ lies between the two.
+The symmetric row argument with $y,t$ yields an abscissa for $z_2$ between $l_j$ and $l'_j$.
+Hence neither coordinate backtracks along the three legs. Moreover, each $h_i(z)$ lies between
+$h_i(x)$ and $h_i(y)$, so the skeleton term is also additive. Finally, the required projections
+follow from the unchanged column on the first leg and the unchanged row on the last.
+\end{proof}
+\begin{proposition}\label{thm:metric-linear}
+If $0,1\in A$, then all main pairs satisfy $d_K\le D+44n$. For $A=\{0,1\}$, any two admissible
+words of the same content, with skeletons $x,y$, are joined by a legal path with exactly $f(x,y)$
+flips and at most $D-f(x,y)+20b$ slides. If $A$ is a single band containing $0$ and $1$, then
+$\operatorname{diam}\cM=ab+bc+ca$.
+\end{proposition}
+\begin{proof}
+The diameter assertion is Proposition~\ref{prop:metric-low}, and the other two assertions are
+Theorem~\ref{thm:gap-one-counts}.
+\end{proof}
+
+Recall that a left cut is free if the nearest exterior particle is $\md$ or absent, and a right
+cut is free if the nearest exterior particle is $\mg$ or absent. Fix $p\ge2$ with $0,p,p+1\in A$.
+Lemmas~\ref{lem:seed} and~\ref{lem:pile} provide, respectively, end access to $\mg^2\md^2$ and
+transport of $t$ vacancies past $s$ packed particles at cost at most $ts+2s$.
+Corollaries~\ref{cor:improved-parking} and~\ref{cor:few-holes} give $D+O_{p,r_0}(N)$ on main pairs
+of length $N$ when $\min(a,b,c)\le r_0$; we refer to this as the \emph{bounded-population
+estimate}. Appendix~\ref{app:preparation} proves
+the next three lemmas.
+
+\begin{lemma}[Paths with protected ends]\label{fg:collar}
+In a factor with at least two particles, insert $\mg\mo^p$ immediately before the first particle,
+or $\mo^p\md$ immediately after the last, or use both insertions. An arbitrary admissible exterior
+is permitted at each protected end. If every unprotected cut is free, then a legal path of length
+$D+e$ between two such factors lifts to a legal path of length at most $D+3e+4N$, where $N$ is the
+factor length and $D$ is the ambient distance between the two factors before insertion.
+\end{lemma}
+Set $H=\mg\md$, $J=\mg\md^3\mo^p\md$, $\delta=p+8$,
+$Q_0=\mg^\delta\md^{\delta-1}\mo^{2p+2}\md$, $F=JH Q_0$, and
+$F'=\sigma(F)$, where $\sigma$ reverses the word and exchanges species.
+\begin{lemma}[Obtaining fixed end words]\label{fg:stocks}
+If $a,c\ge2p+25$ and $b\ge6p+4$, then every main word can be transformed into a word of the form
+$FzF'$ in $O_p(n)$ moves. Here $FF'$ contains $2p+23$ particles of each species and $6p+4$
+vacancies, and the construction needs at most two further particles of each species.
+\end{lemma}
+\begin{lemma}[Aligned factors]\label{fg:cells}
+Let $X\in\{\md,\mo\}$, and let $Y$ be the other of these two letters. If admissible words $u,v$ of
+the same content yield the same word upon deleting $X$, then one can transform $FuF'$ and $FvF'$,
+in $O_p(n)$ steps each, where $n$ is the length of $FuF'$, into words $JH\,U_1\cdots U_t\,Q_fF'$ and $JH\,V_1\cdots V_t\,Q_fF'$,
+whose factors $U_i,V_i$ we call \emph{cells} and whose common factor $Q_f$ we call the residual
+\emph{packet}. For each $i$, the cells $U_i$ and $V_i$ have the same passive projection, which
+contains at least two copies of $\mg$ and at least $p$ copies of $Y$, and either at most five
+copies of $\mg$ or at most $4p+1$ copies of $Y$. All bonds in the cells are packed. Every cell
+begins with $\mg$, and ends with $\mg\mo^p$ when $X=\md$ and with a literal $\md$ when $X=\mo$. The
+packet $Q_f$ begins with $\mg$ and ends with $\md$.
+\end{lemma}
+\begin{lemma}[Transport along a fixed projection]\label{fg:transport}
+Fix $p\ge2$ and $0,p,p+1\in A$. Use the end words $F,F'$ defined before Lemma~\ref{fg:stocks}. If
+$u,v$ have equal content, deleting every occurrence of one of the three letters gives the same
+word, and $FuF',FvF'$ are admissible, then, with $n$ the length of $FuF'$,
+\[
+ d_K(FuF',FvF')\le D(u,v)+O_p(n).
+\]
+\end{lemma}
+\begin{proof}
+Since reflection interchanges the end words, it suffices to take the moving letter $X$ to be $\mo$
+or $\md$. Apply Lemma~\ref{fg:cells} to both endpoints, and construct a common target from the
+two prepared words (the outputs of Lemma~\ref{fg:cells}) as follows. Their prefix $JH$ and suffix
+$Q_fF'$ are identical, with equal numbers of letters $X$ before each of the two outer cuts of the
+cell sequence. On their common passive word, record at each letter the number of preceding letters
+$X$. Given the total number of letters $X$, these nondecreasing integer lists determine the two
+words. Take their pointwise minimum to define
+a third word, the \emph{meet}. The ambient distances from the two prepared words to this meet sum
+to the ambient distance between the prepared words, because each term counts pairs consisting of
+that passive occurrence and a letter $X$.
+
+The two outer cuts are fixed because the prefix, the suffix and the total number of letters $X$
+agree.
+At each internal cell boundary the two adjacent passive letters have equal counts
+in each word, hence also in the meet. The same argument retains the final
+$\mg\mo^p$ when $X=\md$. Denote the cells of the meet by
+$M_i$; in the path from either prepared endpoint, $U_i$ denotes cell $i$ of that endpoint. When
+$X=\mo$, equal counts at a passive bond $\mg\md$ remain equal, so the meet has only packed bonds.
+When $X=\md$, consider the segment after a passive $\mg$ and before the next $\mg$ (or the end),
+and let $\mu_0$ be the smaller of the two counts at the $\mg$ opening the segment. If the minimum
+increases in this segment, then every endpoint with count $\mu_0$ at this $\mg$ contains an $\md$
+in the segment, and by packedness its first such $\md$ stands immediately after the $\mg$. The
+other endpoint either already has count at least $\mu_0+1$ or satisfies the same argument. Thus the minimum
+places an $\md$ immediately after the $\mg$. Appending the total count as a sentinel at the end of
+the word completes the proof of admissibility, including for a segment with no passive vacancy.
+
+For a word $W$, let $\#_X W$ be its number of letters $X$, and let $I(W)$ be its number of pairs
+consisting of a letter $X$ followed (not necessarily immediately) by a passive letter. For cell
+$i$, write $s$ for its passive length, $e=\#_X U_i$ and $g=\#_X M_i$. Let $T$ be the total surplus of $X$ in the preceding source
+cells over the preceding meet cells. At both ends of each cell, the source prefix count dominates
+the meet count, so $T\ge0$ and $T'=T+e-g\ge0$; at the two outer boundaries, the surplus is zero.
+The exact contribution of this cell to the ambient distance is
+\[
+     G_i=T s+I(U_i)-I(M_i).
+\]
+Indeed, this is the sum, over its passive letters, of the respective differences of prefix counts.
+In particular, the ambient distance from $X^T U_i$ to $M_i X^{T'}$ is $G_i$. Set
+$N_i=1+|U_i|+|M_i|$. It suffices to perform the cell replacement below at cost $G_i+O_p(N_i)$,
+since the $N_i$ sum to $O(n)$ (each cell has at least two passive letters).
+
+\smallskip\noindent
+\emph{Moving vacancies.}
+Keep $J$ fixed at the far left. After an emitted prefix $P$ of meet cells, we replace
+$\mo^T H U_i$ by $M_i\mo^{T'}H$; the left exterior ends in $\md$, and the next cell or $Q_f$
+begins with $\mg$. If $T<g$, the entire window has length $O(N_i)$, has a bounded particle
+population of one species, and contains $H$ at both endpoints. Moving $H$ to a common end in the
+ambient metric costs $O(N_i)$, so the bounded-population estimate yields the required cost. If
+$T\ge g$, we first transform $HU_i$ into $x\mo^e H$, where $x$ is the packed common skeleton; both
+words contain $H$, the cuts are free, and the bounded-population estimate gives cost
+$I(U_i)+O_p(N_i)$. We next move $T-g$ vacancies across $x$ by Lemma~\ref{lem:pile} at cost
+$(T-g)s+2s$ (the left exterior ends in $\md$ apart from vacancies, and the right exterior begins in
+$\mg$ apart from vacancies). Finally, we fill the local window $\mo^g x\to M_i$ at cost
+$gs-I(M_i)+O_p(N_i)$; both endpoints contain a packed contact because the skeleton begins with
+$\mg$ and ends with $\md$. The three costs sum to the claimed bound.
+
+\smallskip\noindent
+\emph{Moving right particles.}
+Here the replacement after $P$ is
+\[
+ J\md^T H U_i\ \longrightarrow\ M_i J\md^{T'}H ,
+\]
+where the left exterior is empty or ends in $\mg\mo^p$. For $T<g$, we apply the bounded-population
+estimate to the whole window as above ($\mg$ or $\mo$ is bounded), using the left protection of
+Lemma~\ref{fg:collar} if needed. This adds $O_p(N_i)$, since the ambient distance in the window is
+at most $G_i+O_p(N_i)$ and the \emph{excess} of the original path is $O_p(N_i)$.
+
+For $T\ge g$, the bank procedure in Appendix~\ref{app:preparation} borrows two letters $\md$ from
+$J$. Reserving $g$ leaves $k=T-g+2\ge2$ right particles to cross the cell. Staging costs
+$I(U_i)+O_p(N_i)$, borrowing costs $2p$, passage costs $ks-p+1$, and restoring the core costs
+$gs-I(M_i)+O_p(N_i)$. Since $s+p=O(N_i)$, these sum to $G_i+O_p(N_i)$. The appendix verifies both protected ends and
+recovers $J$ together with the exact balance $T'=T+e-g$.
+
+For example, take $p=2$, $X=\md$ and three cells with common passive word
+$\mg\mg\mo^2$ in each. Use cells $\mg\md^j\mg\mo^2$ with successive exponents
+$(2,0,1)$ at one endpoint and $(0,1,2)$ at the other. The latter is the meet.
+The first path has $(T,e,g)=(0,2,0),(2,0,1),(1,1,2)$, so the three cells
+illustrate $T=g$, $T>g$ and $T<g$ in order. (These cells only illustrate the bookkeeping;
+they need not arise from Lemma~\ref{fg:cells}.)
+
+At the last cell, $T'=0$. For either choice of $X$, both source paths terminate at the same
+physical word, namely $JM_1\cdots M_tHQ_fF'$ when $X=\mo$ and $M_1\cdots M_tJHQ_fF'$ when
+$X=\md$, with their packets in the same positions. Reversing one path connects the two
+prepared endpoints, and the sum of the $G_i$ in both directions equals their ambient distance.
+Since preparation costs $O_p(n)$ and alters their mutual ambient distance by at most that much, the
+lemma follows.
+\end{proof}
+\begin{theorem}[Pairwise additive error]\label{fg:pair}
+For every $p\ge2$, there is a constant $C_p$ such that, whenever
+$0,p,p+1\in A$, for every content and $u,v\in\cM$,
+\[
+                 d_K(u,v)\le D(u,v)+C_p n .
+\]
+The constant $C_p$ depends only on $p$; in particular, the bound is uniform over all other allowed
+gaps.
+\end{theorem}
+\begin{proof}
+Consider first the case $A=\{0,p,p+1\}$. If the supply hypothesis of Lemma~\ref{fg:stocks} fails,
+then one of the three populations is bounded by a function of $p$, and the bounded-population
+estimate applies (this covers absent species and the empty word). Otherwise, apply
+Lemma~\ref{fg:stocks} at both endpoints to obtain $F\hat uF',F\hat vF'$ at total cost
+$\varepsilon=O_p(n)$. By stable labeling, their ambient distance is exactly $D(\hat u,\hat v)$, and
+$D(\hat u,\hat v)\le D(u,v)+\varepsilon$. Apply the unrestricted factorization
+(Lemma~\ref{lem:metric-median}) to $\hat u,\hat v$ to obtain $\hat u,z_1,z_2,\hat v$: between
+consecutive words, deleting $\md,\mo,\mg$, respectively, leaves identical projections, and the three
+ambient lengths sum to $D(\hat u,\hat v)$. Now replace $z_1$ by $C_R(z_1)$, where $C_R$ moves the
+vacancies of every bond just past its following $\md$ (see the proof of Lemma~\ref{fg:cells} in
+Appendix~\ref{app:preparation}), and replace $z_2$ by $C_L(z_2)$, the reflected operation moving
+each bond's vacancies just before its $\mg$. These replacements preserve the three projection
+equalities and produce admissible words, since all internal bond gaps become zero and the exterior
+cuts after $F$ and before $F'$ are free. Each replacement costs at most $b$ in the ambient metric,
+so by the triangle inequality the three new ambient lengths sum to at most
+$D(\hat u,\hat v)+4b$. Applying Lemma~\ref{fg:transport} to each leg
+restores the end words at each join, giving a total path length of at most
+$D(u,v)+2\varepsilon+4b+O_p(n)$.
+
+For general $A$, we apply Proposition~\ref{prop:reduce-three}. Its access scan uses the
+bounded-minority end moves at cost $O_p(n)$ per endpoint in $A$, leaving a word with every bond
+packed. If this word has a bond, then it has a contact; otherwise its skeleton is $\md^*\mg^*$. In
+both cases, it lies in the main component for $\{0,p,p+1\}$. The access paths change the mutual
+ambient distance by at most their combined length, and every edge of the three-gap path is legal
+for $A$; adding the two access paths therefore increases the additive error by at most twice their
+combined length. For a fixed $A$, one may choose a single witness $p$ once and for all.
+
+All constants above depend only on $p$. The end of Appendix~\ref{app:preparation} sketches why one
+may take $C_p=C(p+1)^3$ with $C$ absolute; this explicit form is not used elsewhere in the paper.
+\end{proof}
+
+\section{Sharp orders}\label{sec:orders}
+Recall that $\Delta_K(n)$ is the maximum of $d_K(u,v)-D(u,v)$ over all main pairs
+$u,v$ of length $n$, and that $E_K(n)$ is the maximum of
+$\operatorname{diam}\cM-B$ over all contents $(a,b,c)$ with $a+b+c=n$.
+The following lower bounds explain the distinction between the two quantities; in parts~(a)
+and~(b) they are attained (Remark~\ref{rem:exact}).
+
+\begin{proposition}\label{prop:dist}\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $a,b\ge1$, and suppose that $A\cap[0,b]$ contains no two consecutive
+integers. Then the main words $\mg^a\md\mo^b$ and $\mg^{a-1}\mo^b\mg\md$ satisfy
+$d_K\ge2a(b+1)$ and $D=2b$.
+\item If $A=[0,s]$ with $1\le s<\infty$, then the words
+$\md\mo^N\mg\mo^s\md,\ \mg\md\mo^{N+s}\md$ ($N\ge1$) satisfy
+$d_K-D\ge2N$.
+\item If $B_0=[0,s]$ and $v>s$ belongs to $A$, then the words
+$P=\mg\mo^v\md^q\mg$, $Q=\md^q\mg\mo^v\mg$ with $q\ge1$ satisfy
+$d_K(P,Q)=(v+3)q+2(v-s)$, and hence $E_K(q+v+2)\ge q-2s$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+In~(a), each endpoint contains $\mg\md$ and hence lies in $\cM$. At the first moment when all $b$
+vacancies lie to the left of the unique $\md$, no $\mg$ precedes it; otherwise the gap of its bond
+would have just increased from $j-1$ to $j$ for some $j\le b$, both values belonging to
+$A\cap[0,b]$. The path must therefore visit
+$\mo^b\md\mg^a$, whose ambient distances to the two endpoints sum to
+$(ab+a+b)+((a-1)b+a)=2a(b+1)$. Between the two endpoints, only the last $\mg$ and the $\md$ change
+their order relative to the vacancies, each with all $b$ of them; hence $D=2b$.
+
+In~(b), the graph is connected by Theorem~\ref{thm:main}. Immediately before the last flip into
+skeleton $\mg\md\md$, the skeleton must be $\md\mg\md$ (the only flip leading to skeleton
+$\mg\md\md$ starts from $\md\mg\md$), with gap $0$ between $\md$ and $\mg$ and gap at most $s$
+between $\mg$ and the second $\md$. At that instant,
+at least $N$ vacancies lie outside the two letters $\md$. Each such vacancy must cross an outer
+particle on the way out and on the way back, since all vacancies start and end between the two
+letters $\md$. There are also at least $N$ slides of $\mg$ and one flip, whereas $D=N+1$.
+
+In~(c), $P$ admits a flip and $Q$ has no bond, so both belong to $\cM$. Label the letters $\mg$ as
+$L_1,L_2$ and the first $\md$ as $R_1$. Before $R_1$ first passes $L_1$, their original high bond
+(with gap $v\notin B_0$) must be destroyed and recreated, since it must reach gap zero. Only $L_2$ can intervene. The final
+recreation is a flip $L_2R_1\to R_1L_2$, creating a bond that persists until the crossing and
+therefore has gap in $B_0$. This leaves at most $s$ vacancies between $L_1$ and $L_2$. Since there
+are $v$ vacancies between them at both endpoints, at least $2(v-s)$ slides of letters $\mg$ are
+forced. Immediately before this flip, $L_2$ precedes every $\md$, whereas it starts and ends after
+them all. Thus at least $2q$ flips involve $L_2$, another $q$ flips involve $L_1$, and at least
+$vq$ slides involve letters $\md$.
+
+To attain this sum, move $L_2$ left across all $q$ right particles, then move $L_1$ right across
+$v-s$ vacancies toward $L_2$. Next, move the right particles back across $L_2$: the first flip
+creates gap $s$ after $L_1$, and each subsequent flip exposes a packed bond. Slide the right
+particles left through the $s$ vacancies, first moving $R_1$ through gaps $s,s-1,\ldots,0$ and then
+its successors through free gaps, and flip them left through $L_1$ in the packed block. This yields
+$\mo^{v-s}\md^q L_1\mo^s L_2$. Finally, move the leading vacancies immediately before $L_2$; this
+descending skeleton has no bonds. The route uses precisely the three groups of swaps counted above
+(with $3q$ flips involving $L_1$ and $L_2$). Subtracting $B=2v+(v+2)q$ yields the stated bound.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{cor:metric-orders}]
+Throughout, $0\le E_K(n)\le\Delta_K(n)$, since the main corners attain ambient distance $B$ and
+$D(u,v)\le B$. For $K=\emptyset$, both excesses vanish. For a single finite band containing $0,1$,
+Propositions~\ref{prop:metric-low} and~\ref{thm:metric-linear} give $E_K=0$ and $\Delta_K\le44n$,
+while Proposition~\ref{prop:dist}(b) gives pair excess at least $2(n-s-3)$.
+
+When $A$ has several bands and contains a consecutive pair, the pair upper bound is given by
+Proposition~\ref{thm:metric-linear} if $1\in A$ and by Theorem~\ref{fg:pair} otherwise; the
+diameter upper bound also follows independently from Proposition~\ref{prop:metric-low} or
+Theorem~\ref{thm:positive-diam}, respectively. For the lower bound, when $1\in A$, choose any fixed
+$v>\max B_0$ in $A$ and set $q=n-v-2$ in Proposition~\ref{prop:dist}(c) to obtain
+$\Delta_K(n)\ge E_K(n)\ge q-2\max B_0$. When $1\notin A$ but a consecutive pair exists, let $p$ be
+its least positive start, and set $b=p$, $c=1$, $a=n-p-1$ in Proposition~\ref{prop:dist}(a);
+subtracting the ambient diameter yields $E_K(n)\ge(p+1)a-p$.
+
+Finally, with no consecutive pair, set $b=\lfloor(n-1)/2\rfloor$, $a=n-b-1$, $c=1$ in
+Proposition~\ref{prop:dist}(a); the same subtraction gives $a(b+1)-b$, and Theorem~\ref{thm:metric-quadratic} provides the
+matching quadratic upper bound.
+\end{proof}
+
+\begin{remark}[Exact distances in two families]\label{rem:exact}
+The pair of Proposition~\ref{prop:dist}(a) has $d_K=2a(b+1)$, and the pair of
+Proposition~\ref{prop:dist}(b) has $D=N+1$ and $d_K=3N+1$. The lower bounds are established in the
+proof of the proposition; we now give legal paths of exactly these lengths.
+In~(a), starting from $\mg^{a}\md\,\mo^{b}$, move $\md$ to the left end by $a$ flips (all gaps
+between the letters $\mg$ are $0$), then move the $a$ letters $\mg$ to the right of $\mo^{b}$ by
+$ab$ slides and $\md$ to the right of $\mo^{b}$ by $b$ slides (no $\mg$ lies to the left of $\md$
+in these words); this yields $\mo^{b}\md\,\mg^{a}$. From there, move $\md$ to the right of
+$\mg^{a}$ by $a$ flips (admissible by Lemma~\ref{lem:flip}), and then move the first $a-1$ letters
+$\mg$ to the left of $\mo^{b}$ by $(a-1)b$ slides; the last $\mg$ remains adjacent to $\md$, so the
+only bond has gap $0$. The total length is $(ab+a+b)+((a-1)b+a)=2a(b+1)$.
+In~(b), starting from $\md\,\mo^{N}\mg\,\mo^{s}\md$, slide the first $\md$ right across the $N$
+letters $\mo$, flip it with $\mg$ to obtain $\mo^{N}\mg\md\,\mo^{s}\md$, and then move each of the
+$N$ initial letters $\mo$ across $\mg$ and across this $\md$; the bond gaps encountered along the
+way are $s$, $0$ and $1$, all of which belong to $A$ because $s\ge1$. The total length is
+$N+1+2N=3N+1$.
+\end{remark}
+
+\section{Ratios, the case \texorpdfstring{$K=\{2\}$}{K=\{2\}}, and open questions}\label{sec:dist-open}
+Theorem~\ref{cor:metric-orders} concerns differences of distances. By contrast, the ratio $d_K/D$
+is unbounded on main pairs whenever $A$ has more than one band.
+
+\begin{proposition}[Pairs at bounded ambient distance]\label{prop:ratio}
+Let $I\ne B_0$ be a band of $A$, set $v=\min I$ and $v'=\max\{\ell\in A:\ell<v\}$ (so $v'\le v-2$,
+since $v-1\notin A$), and let $N\ge1$.
+Then the words
+\[
+S=\md\,\mg^{N}\mo^{v}\md,\qquad T=\md\,\mg^{N}\mo^{v'}\md\,\mo^{v-v'}
+\]
+lie in the main component of their graph and satisfy $D(S,T)=v-v'$ and $d_K(S,T)=2N+v-v'$.
+\end{proposition}
+\begin{proof}
+The skeleton of both $S$ and $T$ is $\md\mg^N\md$. Since the skeleton of every word in a wall or
+jam begins with $\mg$, both words belong to $\cM$ by Theorem~\ref{thm:main}. Here $m=N+2$, and the
+gap vectors of $S$ and $T$ differ only in $z_{N+1}$ (which equals $v$ and $v'$) and in $z_{N+2}$
+(which equals $0$ and $v-v'$); hence $D(S,T)=v-v'$ by~\eqref{eq:d0}.
+
+For the upper bound, flip the first $\md$ right across $\mg^N$; these $N$ flips are admissible by
+Lemma~\ref{lem:flip} and yield $\mg^N\md\,\mo^{v}\md$, in which index $N+1$ is free. Slide the last
+$\md$ left across $v-v'$ letters $\mo$ to obtain $\mg^N\md\,\mo^{v'}\md\,\mo^{v-v'}$, and flip the
+first $\md$ back left across $\mg^N$. Each of these last $N$ flips creates bonds of gap $0$ only,
+except the first, which also creates the bond at $N+1$ with gap $v'\in A$. Thus the path is legal,
+and its length is $2N+v-v'$.
+
+For the lower bound, consider any legal path from $S$ to $T$. As long as the skeleton ends with
+$\mg\md$, index $N+1$ is a bond whose gap lies in $I$: slides change this gap by at most one while
+keeping it in $A$, flips leave all gaps unchanged, and a flip at $N+1$ is impossible because
+$0\notin I$. Since $v'\notin I$, some word along the path has a skeleton not ending with $\mg\md$.
+The first such word arises from a flip at $N$ applied to the skeleton $\mg^{N-1}\md\mg\md$, giving
+skeleton $\mg^N\md\md$. Because $\inv=N$ for $\md\mg^N\md$ and $\inv=0$ for $\mg^N\md\md$, and each
+flip changes $\inv$ by $\pm1$, the path contains at least $N$ flips before this word and at least
+$N$ flips after it. It also contains at least $v-v'$ slides of the last particle, since $z_m$
+changes from $0$ to $v-v'$ and only those slides change $z_m$. Hence $d_K(S,T)\ge2N+v-v'$.
+\end{proof}
+
+Thus $d_K(S,T)/D(S,T)=1+2N/(v-v')$ is unbounded in $N$.
+
+Table~\ref{tab:dist} reports exhaustive computations for $K=\{2\}$, that is, for the forbidden
+factor $\mg\mo\mo\md$; the first and third rows give the two excesses. Here
+$A=\{0,1\}\cup\{3,4,\dots\}$, so both quantities are of order $n$ by Theorem~\ref{cor:metric-orders}.
+For $8\le n\le12$, the maxima of $d_K-D$ and $d_K/D$ are attained by the pair
+$\md\mg\,\mo^{n-7}\mg\,\mo^3\md$, $\md\mg\,\mo^{n-5}\mg\,\mo\,\md$, whose distances are $D=2$ and
+$d_K=4n-20$. The third row equals $n-7$ for $7\le n\le12$, matching the lower bound of
+Proposition~\ref{prop:dist}(c) with $v=3$ and $q=n-5$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$n$ & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+\midrule
+$\max\,(d_K-d_\emptyset)$ & 2 & 6 & 8 & 10 & 14 & 18 & 22 & 26\\
+$\max\,d_K/d_\emptyset$ & 2 & 4 & 5 & 6 & 8 & 10 & 12 & 14\\
+$\max\,(\operatorname{diam}\cM-(ab+bc+ca))$ & 0 & 0 & 0 & 1 & 2 & 3 & 4 & 5\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive results for $K=\{2\}$: maxima over all contents $(a,b,c)$ with $a+b+c=n$ and
+$a,b,c\ge1$ and all pairs of words in the main component (computed by exhaustive breadth-first
+search, not proved as a theorem). The ratio uses distinct endpoints. If $a$, $b$ or $c$ is $0$, then $\G_K=\G_\emptyset$. The first
+and third rows give $\Delta_K(n)$ and $E_K(n)$, respectively.}\label{tab:dist}
+\end{table}
+
+Proposition~\ref{prop:four} below shows that this pair satisfies $D=2$ and $d_K=4n-20$ for every
+$n\ge8$.
+
+\begin{proposition}[A four-particle detour]\label{prop:four}
+Let $B_0=[0,s]$ with $s\ge1$, let $v\in A$ with $v>s$, and take $t\ge s$.
+For $b=t+v$, put
+\[
+ U=\md\mg\mo^t\mg\mo^v\md,\qquad
+ V=\md\mg\mo^{b-s}\mg\mo^s\md .
+\]
+These main words satisfy $D(U,V)=v-s$ and $d_K(U,V)=4t+3v-5s+4$.
+\end{proposition}
+\begin{proof}
+Both skeletons begin with $\md$, which excludes walls and jams. The ambient formula follows by counting
+vacancies that change sides of the second $\mg$.
+Label the particles $L_1,L_2,R_1,R_2$ within species. The initial bond
+$L_2R_2$ must leave its band. It cannot flip while in that band, so $R_1$
+must intervene. Thus the skeleton $LLRR$ occurs on every legal route.
+
+Let $W$ be the last word with this skeleton. The next move flips the middle
+pair, so the gaps of $W$ are $(a_0,j,0,k,c_0)$. The flip creates bonds
+$L_1R_1$ and $L_2R_2$ with gaps $j,k$. After this exit, $R_1$ stays before $L_2$,
+since the opposite order forces $LLRR$. By stable labeling, neither new bond
+can be interrupted by another particle before its own pair crosses.
+The first pair must cross, and the second must cross or finish at gap $s$.
+Thus both gaps start in $B_0$ and $a_0+c_0\ge b-2s$.
+
+In the order $(L_1,L_2,R_1,R_2)$ the numbers of preceding vacancies at
+$U,W,V$ are respectively
+\[
+ (0,t,0,b),\quad(a_0,a_0+j,a_0+j,b-c_0),\quad(0,b-s,0,b).
+\]
+A slide changes just one entry by one. The two legs therefore require at
+least $a_0+t+c_0$ and $a_0+b-s+c_0$ slides, using $|x-y|+y\ge x$ for $y\ge0$.
+Each leg also needs two flips. The total is at least
+$t+b-s+2(b-2s)+4=4t+3v-5s+4$.
+
+For equality, put $r=t-s$ and $d=v-s$. Translate the initial $\md\mg$
+right by $r$ vacancies, then flip it. Move $R_1$ right by $s$ vacancies
+and flip $R_1L_2$. The word is now
+$\mo^r\mg\mo^s\mg\md\mo^v\md$.
+Slide $R_2$ left by $d$, then undo the middle flip, creating two gaps $s$.
+Move $R_1$ left by $s$, undo the first flip and translate $\md\mg$ back
+to the left end. This gives $\md\mg\mo^t\mg\mo^s\md\mo^d$.
+Move the final pair right by $d$ sites, advancing $L_2$ before $R_2$ at
+each site so its gap alternates between $s-1$ and $s$. All varying bond
+gaps lie in $[0,s]$ once the initial high bond has been removed, and before
+that removal it stays at $v$. The cost is $4r+2s+3d+4$, as required.
+\end{proof}
+
+For $K=\{2\}$, set $s=1$, $v=3$ and $t=n-7$.
+This proves $\Delta_K(n)\ge4n-22$ for all $n\ge8$. It remains open whether $\Delta_K(n)=4n-22$ and
+$E_K(n)=n-7$ for all $n\ge13$ when $K=\{2\}$; Table~\ref{tab:dist} confirms the first equality for
+$8\le n\le12$ and the second for $7\le n\le12$. We also do not know the complexity of computing $d_K(w,w')$ for two words
+in the main component.
+
+\appendix
+\begingroup\raggedbottom
+\section{Parking, end access and diameter}\label{app:parking}
+Throughout this appendix, a witness $p$ for $0,p,p+1\in A$ is a positive integer; unlike in
+Section~\ref{sec:transport}, $p=1$ is allowed.
+
+This appendix and the next two prove the auxiliary statements from Sections~\ref{sec:transport}
+and~\ref{sec:orders}; the conventions of Section~\ref{sec:conv} remain in force. Some results are
+referred to by short names: the \emph{contact lemma} is Lemma~\ref{lem:metric-contact}, and the
+\emph{uniform quadratic diameter theorem} is Theorem~\ref{thm:metric-quadratic}. The
+\emph{bounded-minority theorem} is Theorem~\ref{thm:parking}; its case of a single right particle
+is the \emph{one-particle bound}, and the \emph{small-window bound} is the estimate $15sN$ in its
+proof. The \emph{end-access lemma} is Lemma~\ref{lem:seed}, the \emph{pile lemma} is
+Lemma~\ref{lem:pile}, and the \emph{diameter theorem} is Theorem~\ref{thm:positive-diam}. The
+\emph{bounded-population estimate} consists of Corollaries~\ref{cor:improved-parking}
+and~\ref{cor:few-holes}, and the \emph{aligned-factor lemma} is Lemma~\ref{fg:cells}.
+
+\begin{lemma}[Repeating a labeled left particle]\label{lem:copies}
+Replace a specified $\mg$ throughout a legal path by $\rho+1$ adjacent copies, where $\rho\ge0$.
+If this particle participates in $t$ slides and $t'$ flips, then the path lifts with $\rho(t+t')$
+extra swaps. Suppose that the path contains at most $f$ flips, each intervening slide segment is
+shortest in its slide class, and, up to a stopping time, the number of vacancies preceding the
+labeled particle stays in $[0,p]$. Then the extra cost up to that time is at most $\rho((f+1)p+f)$.
+\end{lemma}
+\begin{proof}
+Each swap involving the labeled particle passes the other letter successively through all copies.
+For a vacancy, each temporary internal gap lies between two left particles and each external gap
+takes one of its endpoint values. A right particle passing through the block has zero gap to the
+neighboring copy on either side; at an external cut, any bond is inherited from an endpoint. All
+other swaps lift in a single step. By Proposition~\ref{prop:slides}, slide distance is the sum of
+the absolute changes in the particles' preceding-vacancy counts. Since a single slide changes one
+such count by one, every count is monotone on each shortest slide segment, even on a truncated
+segment. The labeled particle therefore performs at most $p$ slides on each of at most $f+1$
+segments and participates in at most $f$ flips.
+\end{proof}
+
+\begin{theorem}[A bounded minority]\label{thm:parking}
+Let $0,p,p+1\in A$, $p\ge1$, and $r=\min(a,c)$. There is an
+absolute constant $C$ such that for all $u,v\in\cM$,
+\[
+ d_K(u,v)\le D(u,v)+C(p+1)(r+1)^2 n .
+\]
+If, in addition, $1\notin A$ (so that $p\ge2$), then for any fixed $r_0\ge1$ the maxima
+of the pair excess and diameter excess over contents with
+$1\le\min(a,c)\le r_0$ both have order $n$.
+\end{theorem}
+\begin{proof}
+By reversing words and interchanging species if necessary, we may assume $c=r$. We park all
+letters $\md$ at the left end in $O((p+1)(c+1)^2n)$ moves per endpoint; the remaining binary words
+are then joined at ambient distance. By the ambient triangle inequality, the excess is at most
+twice the sum of the two parking costs. Binary contents require no detour.
+
+We use the following basic facts about the main component. Any word containing a literal $\mg\md$,
+having first particle $\md$, or having last particle $\mg$ belongs to it, since none has the form
+of a wall or a jam. A path on a factor lifts unchanged whenever the nearest exterior particle on
+its left is $\md$ or absent and that on its right is $\mg$ or absent, as neither exterior cut can
+then be a bond. On a main word with $k$ left particles, $q$ right particles and $d$ vacancies, the
+packing construction to $\mo^d\mg^k\md^q$ costs at most $5d(k+q)+9kq$ moves, including at most
+$9kq$ flips (by the uniform quadratic diameter theorem). Consequently, two main words
+on at most $s$ particles in a window of length $N$ can be joined in at most $15sN$ moves, since
+$d\le N$ and $k+q\le\min(s,N)$ give $10d(k+q)\le10sN$ and $18kq\le(18/4)(k+q)^2\le(18/4)sN$.
+
+\emph{Moving a packed group.}
+Suppose that a binary prefix $P\in\{\mg,\mo\}^*$ is followed by $\md^q\mg$ ($q\ge1$) between free
+exterior cuts as above; we bring this group to the front. If $P$ contains no $\mg$, we simply slide
+the group left. Otherwise, move the displayed helper $\mg$ left through the $q$ right particles and
+slide the nearest preceding $\mg$ right to meet it, obtaining $\mg\mg\md^q$. If fewer than $p$
+vacancies now precede the group, move them to the front through the binary prefix and move the
+group left through the packed prefix and these vacancies. If at least $p$ vacancies precede it,
+place the rightmost $p$ of them between the last two letters $\mg$ by moving vacancies right in the
+binary prefix, at cost at most $p|P\mg|$. Then move the last $\mg$ right across the group,
+obtaining $W_q=\mg\mo^p\md^q\mg$. We can pass $W_q$ left across one vacancy by moving its $q+2$
+particles left in order: its bond uses gaps $p+1,p$, and the outgoing cut ends at $\mg$ or is free.
+To replace $\mg W_q$ by $W_q\mg$, move the last $\mg$ left across $\md^q$, slide the second of the
+three letters $\mg$ right by $p$, and then move $\md^q$ left across the two packed letters $\mg$;
+the leftmost of the three stays put and faces a gap $p$, while all other new bonds are packed. At
+the left end, move the helper left through the group, slide the first $\mg$ right by $p$, and move
+the group left through both letters $\mg$ and then through the $p$ vacancies; the exposed left cut
+is free. These operations cost $O((p+q+1)n)$ in total: each prefix letter is passed once at cost at
+most $p+3q+2$, initialization costs $O((p+q+1)n)$, and dismantling costs at most $pq+p+3q$. As a
+common numerical budget, take $\mu(q)=20(p+q+1)n$. Indeed, forming the two adjacent left particles
+costs at most $q+n$. In the short-supply branch, collecting fewer than $p$ vacancies costs at most
+$pn$, passing the packed prefix costs at most $(q+2)n$, and passing the collected vacancies costs
+at most $(q+2)n$. In the other branch, positioning the $p$ vacancies and the helper costs at most
+$pn+q$, the scan costs at most $(p+3q+2)n$, and $pq+p+3q\le(p+4)n$ since $q\le n$ and, in this
+branch, $p\le b\le n$.
+
+\emph{Successive groups.}
+After a parked prefix $\md^h$, begin at the first unparked $\md$ and include successive letters
+$\md$ as long as at most one $\mg$ separates the next one from the last included one; let $q$ be
+the group size. If an additional $\mg$ follows its last $\md$, cut immediately after the first such
+$\mg$; by the stopping rule, the next exterior particle is $\mg$ or absent. Keep the first $\md$
+fixed. The factor from immediately after it through the cut contains $q-1$ right particles and at
+most $q$ left particles, and ends in $\mg$. Using the small-window bound, pack its right particles
+at its left end, followed immediately by all its left particles and then all its vacancies (with
+zero right particles, this is an unrestricted binary operation). Now apply the preceding group move
+to the binary prefix, the $q$ right particles, and the first following $\mg$; its right exterior is
+$\mg$ or absent (including the exterior of the original cut). This parks $q$ more particles. Since
+the groups are disjoint, their total cost is $O((p+1)(c+1)n)$; the uniform budget below uses the
+cruder bound $c(\lambda+\mu_*)$.
+
+\emph{The last group without a following left particle.}
+Write the current word as $\md^h P\md Z$, where all $q=c-h\ge1$ remaining right particles lie in
+the displayed suffix and at most $q-1$ left particles lie in $Z$. If $P$ contains at most one
+$\mg$, then the entire word has at most $2c+1$ particles and is still main, so we apply the
+small-window bound to the whole word.
+
+Suppose next that $h>0$ and $P$ contains at least two letters $\mg$. Move its penultimate $\mg_0$
+right to its last $\mg_1$, and write the resulting tail as $P'\mg_0\mg_1\mo^g\md Z$. Borrow the
+last parked $\md$ and apply the one-particle bound to
+$\md P'\mg_0\longrightarrow P'\mg_0\md$: the endpoints start with $\md$ and end with $\mg\md$,
+respectively, the exterior cuts are free, and $D\le n$ for this move. (The one-particle bound is
+also obtained directly from the contact and $W_1$ construction: obtain a contact in $2b+1$ moves,
+bring a preceding $\mg$ to it---or, if none exists, bring a following $\mg$ to the sole $\md$ and
+flip---and apply the packed-group rules above starting from $\mg\mg\md$; with a single $\mg$, flip
+the contact and slide the $\md$ left. Parking both endpoints thus gives $D+O((p+1)n)$ independently
+of the theorem being proved.) Next, flip the borrowed $\md\mg_1$ to $\mg_1\md$, move the next $\md$
+left across $\mo^g$ (whose predecessor is now $\md$), and undo the flip at the borrowed particle;
+the two exterior gaps of this last flip are zero. The suffix beginning with $\mg_1\md\mo^gZ$
+contains a contact and has at most $2c+1$ particles. With the borrowed $\md$ as its free left
+boundary, pack this suffix into right particles, left particles and vacancies in that order. The
+borrowed particle joins the $q$ consecutive right particles, and the group move completes the
+parking. Note that this argument also works for an arbitrary $Z$ with $O(c)$ particles, since it
+uses only the small-window estimate on that suffix.
+
+It remains to handle $h=0$ with at least two letters $\mg$ in $P$. Retain the last $\mg_1$ of $P$
+and start the small core $U$ there; it has at most $2c$ particles. Removing the earlier binary
+prefix preserves main membership. Indeed, $U$ is admissible as a factor of an admissible word;
+and if $U$ lay in a wall or a jam, then so would the whole word, because prepending a
+word over $\{\mg,\mo\}$ leaves the displayed first bond, all following bonds, and the intervening
+separators unchanged in the wall and jam descriptions (in a jam, only the number of outside leading
+vacancies changes). Thus $U$ is main.
+
+If at least $p$ vacancies precede $\mg_1$, place exactly $p$ of them between its predecessor
+$\mg_0$ and itself: if their gap exceeds $p$, move $\mg_0$ right; if it is smaller, move the
+required rightmost vacancies into the gap through the binary prefix. This costs at most $(p+1)n$.
+Now lift a small-core path from $U$ to the word with all its right particles followed by all its
+left particles and vacancies: the lift of $\mo^t xV$ (with first particle $x$) is
+$\mo^t\mg_0\mo^p xV$. This lift is legal, because the only possible new bond has gap $p$ and the
+preceding particle sees $\mg_0$. Every edge lifts unchanged except slides that change $t$: to
+decrease $t$, move $\mg_0$ left first and $x$ left second (using gap $p+1$ in between), and reverse
+these steps to increase $t$. Thus the cost at most doubles, and the end word has $W_c$ ready to
+scan left and dismantle.
+
+Otherwise, send the $e<p$ vacancies preceding $\mg_1$ to the far left at cost at most $pn$. After
+$\mo^e$, the word is now $U$ with its first $\mg$ replaced by a packed block of $\rho+1$ copies: if
+$U=\mg Z_0$, the word is $\mo^e\mg^{\rho+1}Z_0$, with $\rho\ge1$. Follow the small-core packing
+path to $\mo^{b_U}\mg^k\md^c$, where $k\le c$ and $b_U$ counts its vacancies, using at most $f=9kc$
+flips. Between consecutive flips, replace the slides by a shortest slide path in their slide class.
+In the core, stop when $p$ vacancies first precede the first labeled $\mg$, or at the end if this
+never occurs. Along this initial segment, its vacancy count lies in $[0,p]$. Apply
+Lemma~\ref{lem:copies} to that label while leaving $\mo^e$ fixed at the free left end; the extra
+cost is at most $\rho((f+1)p+f)$.
+
+If the threshold is never reached, then the final $b_U<p$ vacancies lie at the front, and the
+packed block can be sorted and its $c$ right particles moved to the far left in $O((c+p+1)n)$
+moves.
+
+If the threshold is reached, sort the binary prefix before the copies (whose right exterior is
+$\mg$) at cost at most $(e+p)c$. The whole word now has the form
+\[
+              \md^{h'}\mo^{e+p}\mg^{\rho+1}Z',\qquad 0\le h'\le c.
+\]
+All particles of $Z'$ come from the small core. If $h'=c$, all right particles are parked. If
+$0<h'<c$, the last parked $\md$ is available to borrow: before the next $\md$ are at least the two
+displayed left particles, and the suffix from that $\md$ has at most $2c$ particles, so we apply
+the borrowed-particle branch above (its left cut lies after the other parked particles or at the
+word boundary). If $h'=0$, start the new core at the last $\mg$ before the first $\md$; it retains
+at most one copy and hence at most $2c$ particles, and prefix removal preserves main membership as
+above. Since at least $p$ vacancies precede this core and there is a preceding left particle, we
+first place exactly $p$ of these vacancies between that left particle and the core as above (at
+cost at most $(p+1)n$), and then apply the lifted path with the actual $\mg_0\mo^p$ at its left
+end. Neither branch requires a
+second copying step.
+
+\emph{Uniform cost.}
+Let $\lambda=15(2c+4)n$ and $\mu_*=\mu(c+1)$. Each ordinary group costs at most $\lambda+\mu_*$, and
+there are at most $c$ groups. For the exceptional group, the following separate budgets may be
+added even though their branches are mutually exclusive:
+\[
+\begin{array}{ll}
+\text{copied core} &
+ \lambda+n((9c^2+1)p+9c^2)\\
+\text{prefix moves and terminal sort}
+ & 8(p+c+2)n\\
+\text{direct or protected core}
+ & 3\lambda+\mu_*\\
+\text{borrowing and final group}
+ & 4(4n+\mu(1))+3n+\lambda+\mu_* .
+\end{array}
+\]
+For the last line, parking the sole right particle at either endpoint costs at most $4n+\mu(1)$
+(contact, access to the second left particle, and the group move), and joining the binary
+remainders costs at most the ambient distance plus the sum of the parking costs. The
+borrowed-particle transposition has ambient distance at most $n$, and positioning the helpers and
+closing the two flips costs at most $2n$ more. A protected core uses at most $2\lambda$ by the
+two-step lift. Prefix collection costs at most $pn$ on each occasion and $(e+p)c\le2pn$ at the
+threshold; in the no-threshold branch, there are fewer than $2p$ front vacancies and the final
+packed sort requires at most $cn$ flips. These bounds cover all terminal branches. Let $T$ be the
+sum of these four budgets and $c(\lambda+\mu_*)$. Joining the two binary remainders at ambient
+distance yields pair excess at most $4T$. Substitution gives
+\[
+ 4T/n=4\big[(9c^2+20c+129)p+59c^2+298c+575\big]
+      \le 545(p+1)(c+1)^2 .
+\]
+Indeed, the right-hand side minus the middle expression equals $(c-1)(818c+1726)$ at $p=1$ and has
+positive slope $509c^2+1010c+29$ in $p$. Here $c\ge1$; binary contents have zero excess. Thus
+$C=545$ suffices in this theorem.
+
+For the final assertion, let $p_0$ be the least positive integer with $p_0,p_0+1\in A$. At $b=p_0$,
+$c=1$, $a=n-p_0-1$, the no-consecutive-gaps lower bound of Proposition~\ref{prop:dist}(a) gives
+diameter excess at least $(p_0+1)a-p_0$. Together with the upper bound just proved and $E_K(n)\le\Delta_K(n)$,
+this completes the proof.
+\end{proof}
+\begin{lemma}[Access to the left end]\label{lem:seed}
+If $0,p,p+1\in A$ and $a,c\ge2$, then every main word can be changed
+to one beginning with $\mg\mg\md\md$ in $O((p+1)n)$ moves. The implicit
+constant is absolute; in particular, it is uniform over $A$ and the content.
+\end{lemma}
+\begin{proof}
+Write $Q=\mg\mg\md\md$. Cut the skeleton at each $\md\mg$ descent, placing the cut in the word
+immediately before the $\mg$; the initial vacancies belong to the first part and the final
+vacancies to the last. Each part has an ascending
+skeleton and exterior particles $\md$ on its left and $\mg$ on its right, when present; call these
+exterior cuts free. Obtain a literal $\mg\md$ in at most $2b+1$ moves by the contact lemma, and
+focus on the part containing it. Call this the active part, with $u$ left particles and $v$ right
+particles. Throughout the following operations, it retains an ascending skeleton, a literal
+contact, and free exterior cuts. We apply the bounded-minority theorem on factors having at most
+three particles of one species; on such a factor of length $N$, it gives a path whose length
+exceeds the ambient distance by at most $16C(p+1)N$, where $C$ is the absolute constant of
+Theorem~\ref{thm:parking}. Note that moving at most four selected occurrences to the front in
+any chosen order, while leaving every other occurrence in order, costs at most $4N+6$ in ambient
+distance on a factor of length $N$ (by an unrestricted sequence of adjacent swaps), and this bound
+still holds when equal letters are identified.
+
+If $u\le2$ and there is a preceding part, write that part as $P\md_0 S$, where $P$ uses only
+$\mg,\mo$ and $S$ uses only $\md,\mo$. In $S$ followed by the active part, move its $u$ left
+particles and one right particle to the front in the order $\mg^u\md$, keeping the remaining right
+particles and vacancies in order. Both endpoints contain a literal contact, and the fixed $\md_0$
+together with the old right exterior provide free cuts, so the cost is $O((p+1)N)$ by the
+bounded-minority theorem. Next, move $\md_0$ right across those $u$ left particles, producing a
+single ascending active part on the union: in these flips, each new internal bond is packed, the
+unaltered right neighbor of the group is $\md$, and the only bond from $P$ before the group
+disappears at the first flip. The reflected merge applies on the right when $v\le2$; below, it is
+used only for $v=1$ at the absolute left edge.
+
+When $u\ge3,\ v=1$ and a preceding part remains, pack the last three left particles against the
+contact, and move the sole right particle one place left to form $\mg\mg\md\mg$. Its right exterior
+is free because there are no other right particles in the active part. Move the first three
+displayed particles $\mg\mg\md$ to the left edge of the part, keeping the preceding binary letters
+in order: this factor has one right particle, a contact at both ends of the route, and the
+displayed fourth particle as its free right boundary. Take this three-letter packet as the new
+active part, leaving the fourth particle on its right. Since it has $u=2,v=1$, we merge left as
+above, obtaining $v$ at least two. If the left edge of the whole word has already been reached with
+$v=1$, then the next part on the right is mixed because the word contains at least two right
+particles; in this case, the reflected merge supplies the second right particle. (Note that if a
+three-letter packet has been cut out, its subsequent left merge already supplies that second right
+particle.)
+
+The merges and their stopping rules are summarized below:
+\[
+\begin{array}{lll}
+\text{condition} & \text{operation} & \text{stopping rule}\\
+\hline
+u\le2,\ \text{preceding part} & \text{merge left} &
+ u\ge3\ \text{or absolute left}\\
+u\ge3,\ v=1,\ \text{preceding part} & \text{truncate once and merge left} & v\ge2\\
+v=1,\ \text{absolute left} & \text{merge right} & v\ge2 .
+\end{array}
+\]
+At most two preliminary merges are needed. Each first-row merge adds a right particle, so after
+the first, $v\ge2$ and neither of the last two rows applies. A mixed preceding part also adds a
+left particle, whereas a pure preceding part reaches the absolute left edge. Starting from $u\ge1$,
+after one mixed merge either the first row stops or $u=2$, in which case a second merge
+terminates it in either case. If the first row is never used, at most one of the other rows is
+needed: after truncation, a left merge into a mixed part yields $u\ge3$, while a pure part reaches
+the absolute left edge.
+
+At the absolute left edge with $u\le2,\ v\ge2$, cut immediately before the third $\mg$ in the
+entire word, or at its end if $a=2$. This prefix contains the whole active part, hence contains a
+contact and at least two letters $\md$, and it has exactly two letters $\mg$. Select them and
+two letters $\md$, moving them to the front as $Q$ while preserving the order of
+all other letters. The remainder is binary over $\{\md,\mo\}$ and follows an $\md$, so the target is
+admissible and contains a contact; the exterior right particle is $\mg$ or absent. The
+bounded-minority theorem and the $4N+6$ estimate therefore complete this case directly.
+
+When $u\ge3,v\ge2$, gather the last three letters $\mg$ and the first $\min(3,v)$ right particles
+around the contact (each crosses only vacancies in its own run), and rearrange this packed word to
+$Q\mg\md^{\min(3,v)-2}$. Its exterior cuts remain legal: its first particle is $\mg$ and its last
+is $\md$, unless all right particles of the part are used, in which case its right exterior is
+free. For this rearrangement, keep the first $\mg$ and, when needed, the last $\md$ fixed. In the
+factor up through $Q$, move $Q$ to the left edge of the active part while leaving its binary prefix
+in order; this factor has two right particles, a contact in both placements, and free cuts (as the
+following particle is $\mg$). The new right exterior of $Q$ is again $\mg$.
+
+Finally, move $Q$ left across the remaining parts while keeping a free right exterior. For a mixed
+part $X=P\md_0 S$, first replace $S Q$ by $\md_1\mg_1\mg_2\md_2 S$: the fixed $\md_0$ is its left
+exterior, there are only two left particles, both endpoints are main, and the ambient cost is at
+most $4|S|+6$. Next, in $P\md_0\md_1\mg_1$, choose one $\mg$ from $P$, leaving $P'$ upon deleting
+it, and replace this factor by $Q P'$, using its two right particles and the free right boundary
+$\mg_2$ (its initial word ends in $\mg$ and its target has a contact). The resulting full portion
+is
+\[
+             Q\, P'\mg_2\md_2 S .
+\]
+The part left behind is ascending with its bond packed, and its first and last particles are $\mg$
+and $\md$. Both replacements cost $O((p+1)(|X|+1))$ by the bounded-minority theorem. A pure
+preceding part can only be the initial right run; we move $Q$ in front of it directly using its two
+left particles, after which no remaining left step is needed. The lengths of these parts sum to at
+most $n$, and there are at most $n+1$ parts, which yields the bound $O((p+1)n)$.
+\end{proof}
+
+\begin{corollary}[Parking after end access]\label{cor:improved-parking}
+If $0,p,p+1\in A$, then for every main pair of minority $r$,
+\[
+                 d_K(u,v)-D(u,v)=O((p+1)(r+1)n).
+\]
+\end{corollary}
+\begin{proof}
+Take $c=r$ by reflection. While at least two right particles remain, obtain $\mg\mg\md\md$ at the
+left end of the remaining word, move its first right particle left past both left particles while
+keeping the last right particle fixed to form $\md\mg\mg\md$, and park the first particle. The
+remaining suffix contains a literal contact, its left exterior is a right particle, and its right
+exterior is absent; thus end access applies again at cost $O((p+1)n)$ independent of the remaining
+minority. After at most $r-1$ repetitions, park the last particle using the one-particle bound and
+join the binary remainders. The ambient triangle inequality yields the assertion. Since the
+end-access lemma uses only the earlier bounded-minority estimate with minority at most three, this
+improvement is noncircular.
+\end{proof}
+
+\begin{proposition}[Reduction to three allowed gaps]\label{prop:reduce-three}
+Let $0,p,p+1\in A$. Every $w\in\cM$ is within $O((p+1)n)$ moves
+of a word with every bond packed, where the implicit constant is
+absolute. This representative lies in the
+main component for $A_p=\{0,p,p+1\}$. In particular, a pairwise
+bound $D+C_p n$ for $A_p$ implies one of the same form for every
+such $A$, uniformly over its other gaps.
+\end{proposition}
+\begin{proof}
+If one species has at most one particle, park it at the appropriate end by the bounded-minority
+construction; the resulting word has no bond. Otherwise, obtain $Q$ at the left edge and
+repartition the suffix at descents. A possible initial pure right run ends before a left particle;
+move $Q$ to the right of this run using its two left particles, leaving a new left exterior that is
+$\md$ or absent. For every mixed part, apply the reflection (reversing and interchanging $\mg,\md$)
+of the two replacements in the proof of Lemma~\ref{lem:seed}: this moves $Q$ to the right of the part and leaves
+an ascending part whose only bond is packed, with first particle $\mg$ and last particle $\md$,
+while the next right exterior is $\mg$ or absent. A terminal pure left run is crossed using
+Theorem~\ref{thm:parking} for two right particles, with the end of the whole word as its free right
+boundary. A pure run creates no internal bond; the left exterior of its new position is $\md$ or
+absent, and $Q$ starts with $\mg$. Thus all cuts between successive completed parts go from $\md$
+to $\mg$ (apart from a pure end, covered by the same check). Each application of
+Theorem~\ref{thm:parking} here and in Lemma~\ref{lem:seed} has minority at most three, so the total
+work is $O((p+1)n)$ with an absolute implicit constant.
+
+A word with every bond packed is $A_p$-admissible. If it has a bond, then it contains a literal
+contact and is therefore main for $A_p$ by Theorem~\ref{thm:main}, while a bondless word has a
+descending skeleton and is likewise main. Applying the assumed pairwise bound for $A_p$
+between the two representatives, whose ambient distance differs from that of the original endpoints
+by at most the sum of the two access costs, gives the claim, since every $A_p$-legal step is
+$A$-legal.
+\end{proof}
+\begin{lemma}[Moving a pile past packed particles]\label{lem:pile}
+Let $X$ be a vacancy-free word of length $s$. Between
+free exterior cuts, $X\mo^t$ and $\mo^t X$ are joined in at most
+$ts+2s$ steps, with exactly $ts$ slides.
+\end{lemma}
+\begin{proof}
+Split $X$ at descents $\md\mg$ and move the pile from right to left, one ascending block at a time.
+Each block has free exterior cuts, even with vacancies present in the cuts. A pure block translates
+in $t$ slides per particle. For a mixed block $\mg^i\md^j$ ($i,j\ge1$), first move its last $\mg$
+right across all $j$ right particles. Translate the tail $\md^{j-1}\mg$ right across the pile, one
+vacancy at a time, and reorder it to $\mg\md^{j-1}$ in $j-1$ flips (its left exterior is $\md$ and
+its right cut is free). In the remaining left piece, move $\md$ left across $i-1$ left particles,
+translate that piece $\md\mg^{i-1}$ right through the pile, and restore the block by moving its
+initial $\md$ right across all $i$ left particles; during this second translation, the right
+neighbor beyond the pile is $\mg$. Both translated pieces have descending skeletons, so each
+vacancy crosses them one particle at a time through free cuts, and all flips are packed between
+free exterior cuts (or adjacent to the fixed $\md$ on the left or $\mg$ on the right, respectively).
+The cost is $t(i+j)+2(i+j)-2$. Reversing the route handles the opposite direction.
+\end{proof}
+
+\begin{theorem}[Diameter excess]\label{thm:positive-diam}
+If $0,p,p+1\in A$ for an integer $p\ge1$, then for every content,
+\[
+          B\le\operatorname{diam}\cM\le B+O((p+1)n).
+\]
+The implicit constant is absolute. Consequently, if $1\notin A$
+and $A$ has a consecutive pair, then $E_K(n)=\Theta_K(n)$.
+\end{theorem}
+\begin{proof}
+Our two target words are the opposite corners $U=\mo^b\mg^a\md^c$ and $V=\md^c\mg^a\mo^b$ of the
+ambient graph. We first move all vacancies to the right. When $a,c\ge2$, obtain $Q=\mg\mg\md\md$
+at the far left in $O((p+1)n)$ steps by the end-access lemma, and reorder it to $\md H_3$, where $H_3=\mg\mg\md$, keeping the last $\md$
+fixed. Split the suffix after it into pieces $X$, each containing at most one $\mg$, by cutting
+immediately before each $\mg$ (ignoring empty pieces); thus the next right exterior after any piece
+is $\mg$ or absent. Maintain a packed prefix $P\md$, followed by $\mo^T H_3$ and the unprocessed
+suffix. For the next piece, let $x$ be its skeleton, $d$ its number of vacancies, and $I(X)$ its
+number of vacancy-before-particle pairs. Replace
+\[
+             H_3 X\ \longrightarrow\ x\mo^d H_3 .
+\]
+Both endpoints contain the contact in $H_3$, the fixed left exterior is $\md$, the right cut is
+free, and there are at most three left particles. Since packing $X$ unrestrictedly and transposing
+$H_3$ past it shows that the ambient cost is at most $I(X)+3|X|$, the actual cost is
+$I(X)+O((p+1)(|X|+3))$. Next, move $\mo^T$ right through $x$ by the pile lemma at cost at most
+$T|x|+2|x|$ (its left exterior is the displayed $\md$, and its right exterior meets the first $\mg$
+of $H_3$ across $\mo^d$). Then move the guard $\md$ to the right edge of the packed $x$ in at most
+$|x|$ flips: here the left neighbor is packed or absent, the next particle on the right is $\mg$,
+and equal right particles simply exchange their role as guard. This yields $P x\md\,\mo^{T+d}H_3$.
+
+Over all pieces, $\sum (I(X)+T|x|)$ counts precisely the initial vacancy-before-particle pairs in
+the suffix, and the number of pieces is at most $n+1$. At the end, replace $\mo^bH_3$ by $H_3\mo^b$
+using the bounded-minority theorem between the free left guard and the end, at cost $O((p+1)n)$.
+The resulting skeleton is the old suffix skeleton followed by $\md H_3$, whose ambient skeleton
+distance from the seeded word is at most $4m$. Thus the work before sorting is at most the initial
+number of vacancy-before-particle pairs plus $O((p+1)n)$, and the skeleton has changed by
+$O((p+1)n)$ ambient flips, including the access path (since each access move changes the pair count
+or the skeleton distance by at most one).
+
+Now sort the packed skeleton to that of $V$ using its ambient number of
+flips (all gaps are zero); the total path length from any $w$ to $V$ is at most $D(w,V)+O((p+1)n)$.
+Because the same right-packing procedure permits either final packed ordering, applying it to the
+reflected word and choosing the corresponding final ordering gives the same estimate to
+$U$. For contents with $\min(a,c)\le1$, both estimates follow from the
+bounded-minority theorem (including binary contents). For every $w$, we have $D(w,U)+D(w,V)=B$:
+labeling equal letters in their stable order shows that every unlike pair is reversed between $U$
+and $V$ and therefore contributes once. For any $w,w'$, the two routes via $U$ and via $V$ thus
+have combined length at most $2B+O((p+1)n)$, and taking the shorter route yields the upper bound.
+The two corners attain ambient distance $B$ and are main. Finally, when $1\notin A$, the lower
+bound of Proposition~\ref{prop:dist}(a) used at the end of the proof of Theorem~\ref{thm:parking}
+applies at every sufficiently large $n$.
+\end{proof}
+\begin{corollary}[Few vacancies]\label{cor:few-holes}
+For $0,p,p+1\in A$, write $f$ for the ambient distance of the two
+skeletons and $\nu=D-f$ for the mandatory particle--vacancy swaps.
+Then for all $u,v$ in the same main component,
+\[
+       d_K(u,v)-D(u,v)\le bm-\nu+O((p+1)n).
+\]
+In particular, bounded $b$ also gives linear excess, even when
+both particle populations are proportional to $n$.
+\end{corollary}
+\begin{proof}
+In the proof of the diameter theorem, before the final sort the skeleton lies within $O((p+1)n)$
+ambient flips of the input skeleton. Packing both endpoints to the right and sorting one packed
+skeleton to the other therefore costs at most $I(u)+I(v)+f+O((p+1)n)$, where $I$ counts
+vacancy-before-particle pairs. Packing both to the left instead costs at most
+$2bm-I(u)-I(v)+f+O((p+1)n)$. Taking the shorter of these two paths yields the bound. When the
+minority is at most one, the bounded-minority theorem already implies the assertion, since
+$\nu\le bm$.
+\end{proof}
+
+\section{Proofs of the transport preparations}\label{app:preparation}
+We use the bounded-population estimate (Corollaries~\ref{cor:improved-parking}
+and~\ref{cor:few-holes}): for fixed $p$ and $r_0$, two main words of length $N$ with
+$\min(a,b,c)\le r_0$ are joined by a path of length $D+O_{p,r_0}(N)$; thus a bounded minority may
+be either particle species or the vacancies. A literal contact $\mg\md$ implies main membership, as
+do first particle $\md$ and last particle $\mg$. When estimating an \emph{ambient} distance,
+removing a bounded number $k$ of distinguished occurrences costs at most $2kN$: move them to a
+common end, in a common order, at both endpoints. This permits arbitrary matching of those
+occurrences in an upper bound.
+
+
+\begin{proof}[Proof of Lemma~\ref{fg:collar}]
+The new bond on the left, if present, has gap $p$. Edges away from the leading vacancies lift in
+one step, including flips of the first two particles. To move the first particle right across a
+vacancy, move that particle first and then move the inserted $\mg$ right across one vacancy; the
+intervening gap is $p+1$. Use the reverse two moves in the opposite direction. The rule at the
+right end follows by reversing the word and interchanging species. Thus only slides of the first or
+last particle can incur an extra step. With two or more particles, a
+slide can affect at most one end. The first or last particle of each species is one of at most
+four stable occurrence labels, and every extra step is charged to an original swap involving one
+of those labels. Each label has at most $N-1$ mandatory crossings, while the total number of
+incidences of crossings in excess of their mandatory multiplicities is $2e$, since a reversed pair
+requires one crossing and every other pair requires zero. This gives the bound. Exterior bond gaps
+are protected by the inserted $\mg$ and $\md$, respectively.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{fg:stocks}]
+The construction below also works for arbitrary fixed admissible $F,F'$ beginning with $\mg$ and ending with
+$\md$, each containing a contact and at least two particles of each species, provided their
+combined demands for both species agree. Write $h$ for this common demand. By the end-access
+lemma, form the suffix $\mg^2\md^2$, flip its middle pair, and set its last $\mg\md$ aside. Since
+the remaining word contains a contact and the parked suffix starts with $\mg$, end access repeats
+inside the remainder; after $h$ repetitions, $(\mg\md)^h$ sits at the right end.
+
+We next describe a scan moving a packet $Q$ to the left. It begins with $\mg$, ends with $\md$,
+contains a contact, and has fixed particle counts $l,r\ge2$; during a scan it collects any
+prescribed total of available vacancies. All packet sizes are bounded here. Cut the preceding word
+immediately before the $\mg$ at every skeleton descent $\md\mg$ (keeping intervening vacancies on
+the left), and read the resulting parts from right to left. A mixed part has the form $P R_0 S$,
+with $R_0=\md$, $P$ over $\{\mg,\mo\}$ containing an $\mg$, and $S$ over $\{\md,\mo\}$. Its left
+exterior is free, and the right exterior of $Q$ is free initially and remains free at the next
+step. Let $j$ be the vacancy count of the packet, and choose $e_S,e_P$ vacancies to collect from
+$S,P$. First replace
+\[
+ S Q\quad\text{by}\quad
+ \md^{r-1}\mo^{j+e_S}\mg^{l-1}\,\mg_*\md_*\, S',
+\]
+where $S'$ is $S$ with the chosen vacancies deleted and the stars mark one particle of each
+species. Both endpoints are main by contact, the left cut lies after $R_0$, and only $l$ left
+particles occur. Next, replace $P R_0\md^{r-1}\mo^{j+e_S}\mg^{l-1}$ by $Q'P'$, where $P'$ omits
+one $\mg$ and $e_P$ vacancies of $P$, and $Q'$ is any admissible word of the resulting content
+beginning with $\mg$, ending with $\md$, and containing a literal $\mg\md$. The source has last
+particle $\mg$, the target has a contact, the right exterior begins with $\mg_*$, and only $r$
+right particles occur. The emitted remainder $P'\mg_*\md_*S'$ has first particle $\mg$. Both
+replacements cost $O_{p,F,F'}(|P R_0S|+1)$ by bounded minority and the ambient deletion estimate,
+since $S'$ and $P'$ retain their respective orders.
+
+For a part over one particle species and vacancies, move $Q$ in front and delete the collected
+vacancies while leaving the remaining letters in order; one species is bounded, and both endpoints
+contain a contact. A pure part with only right particles can occur only as the leftmost part,
+since later parts begin with a literal $\mg$; thus the cut for the next step is free. A
+vacancy-only input needs only this step, and with no preceding word we change the internal layout
+of the packet directly. Collect up to the remaining demand at each step, and on the last step take
+the layout $FF'$, which satisfies all packet conditions and has the required vacancies. We now
+have $FF'z'$. Since $F$ ends with $\md$, we move $F'$ through $z'$ to the right without collecting
+vacancies by the reflected scan, restoring the layout of $F'$ on its final step. The part lengths
+sum to at most $n$ per scan, and there are at most $n+1$ parts.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{fg:cells}]
+Decompose the common projection into complete columns $\mg Y^j$, including any leading $Y$-run in
+the first column. Keep the entire initial segment in the first piece.
+Cut immediately before the physical $\mg$ that starts each subsequent piece, so
+intervening letters $X$ belong to the left piece. Form groups sequentially, stopping each at the
+end of the first column where $h=\#\mg\ge4$ and $q=\#Y\ge2p$, and include one final deficient
+group, empty if necessary (taking the whole input if there are no columns).
+
+A completed group with $h\le5$ or $q\le4p+1$ forms one cell. Otherwise, cut immediately before its
+last $\mg$: the left part has $h-1\ge5$ left particles and fewer than $2p$ copies of $Y$ (as it
+does not end the group), while the right part has one $\mg$ and at least $2p$ copies of $Y$.
+Donate $p$ copies of $Y$ to the left part and take two copies of $\mg$ from it; reverse these
+loans in the right part. To the final deficient group, donate two copies of $\mg$ and $p$ copies of
+$Y$. Keep all copies of $X$ in their original cells. Each cell then satisfies both lower bounds
+and has one bounded passive population, and the packet counts after the final donation depend only
+on $X,p$. For a raw passive word $z$, let $\partial_a^k z$ delete its first $k$ copies of $a$. If
+the packet starts a group with $(\ell,y,\xi)$ copies of $(\mg,Y,X)$, the layouts before cleaning
+are
+\[
+\begin{array}{lll}
+\text{raw part} & \text{adjusted passive word} & \text{packet after the part}\\
+\hline
+\text{unsplit complete} & z &(\ell,y,\xi)\\
+\text{split, left} &Y^p\partial_{\mg}^2 z &(\ell+2,y-p,\xi)\\
+\text{split, right} &\mg^2\partial_Y^p z &(\ell,y,\xi)\\
+\text{final} &\mg^2Y^p z &(\ell-2,y-p,\xi).
+\end{array}
+\]
+Withdrawing by occurrence rank in the raw part and prepending the donations in the displayed order
+ensures that the two adjusted passive words agree; when $X=\mo$, the cleaning operation $C_R$ defined below preserves this agreement by
+preserving the skeleton.
+
+In an adjusted cell for $X=\md$, set aside its first two copies of $\mg$ and first $p$ vacancies
+and lay them out as $\mg\, W\,\mg\mo^p$, where $W$ keeps the remaining letters in order. For
+$X=\mo$, set aside its first two copies of $\mg$ and its last two copies of $\md$ and lay them out as
+$\mg\mg\,W\,\md\md$. In either case, move the vacancies of every positive bond immediately past
+its following $\md$, calling this operation $C_R$. It preserves both the skeleton and the
+projection deleting $\md$, costs at most the cell length in ambient distance, and leaves all bonds
+packed. The first $\mg$ stays at the front; the trailing $\mg\mo^p$ in the first layout stays
+fixed, while the second layout still ends with a literal $\md$ because its last two skeleton
+particles are $\md\md$. Thus alignment is preserved.
+
+To implement this legally, sweep the packet through one raw part $W_0$ at a time, replacing
+$Q_iW_0$ by $U_iQ_{i+1}$, with each packet of content $(l,j,r)$ laid out as
+$\mg^l\md^{r-1}\mo^j\md$. The temporary loans and final donation keep $l,r\ge2$ and $j\ge0$, since
+each split is balanced before the next group begins and $\delta=p+8$, $|Q_0|_{\mo}=2p+2$. Both local
+endpoints contain a packet contact, and one passive population is bounded even before the loans.
+Moving boundedly many packet and selected letters, followed by ambient cleaning, has ambient cost
+$O_p(|W_0|+1)$, so the bounded-population estimate gives the same order of legal cost. The right
+cut lies before the next physical $\mg$ or $F'$, and the left cut lies after $H$, after a cell
+ending with $\md$, or after $\mg\mo^p$. In the last case, Lemma~\ref{fg:collar} applies with that
+actual terminal segment, since both local endpoints start with a particle. Thus the exterior is
+restored; summing over the disjoint raw parts proves the lemma.
+\end{proof}
+
+\subsection*{Proof of Lemma~\ref{fg:transport}, continued: the right-particle passage}
+We use the source cell $U_i$, meet cell $M_i$, and incoming balance $T$ of that lemma. The emitted
+prefix $P$ is empty or ends with $\mg\mo^p$, and the window replacement is
+$J\md^T H U_i\longrightarrow M_i J\md^{T'}H$, where $T'=T+e-g$.
+
+For $T\ge g$, let $h=\#\mg$ and $q=\#\mo$ in the cell, so $h\ge2$, $q\ge p$, $h+q=s$, and, since
+$h\le5$ or $q\le4p+1$ by Lemma~\ref{fg:cells}, $hq\le\max(5,4p+1)s=O_p(s)$. First stage
+\[
+ HU_i\ \longrightarrow\ x\md^e H,\qquad
+ x=\mo^{q-p}\mg^h\mo^p .
+\]
+The possible trailing bond of gap $p$ is legal, both endpoints contain $H$, and the exterior cuts
+are free. Moving the $e$ right particles to the end has ambient cost $I(U_i)$, reordering passives
+costs at most $hq$, and moving $H$ costs $O(N_i)$; the bounded-population estimate therefore gives
+$I(U_i)+O_p(N_i)$.
+
+Next, change $J=\mg\md^3\mo^p\md$ to $J^-\md^2$, where $J^-=\mg\md\mo^p\md$, by $2p$ slides between
+right particles. Reserve $g$ right particles immediately after $J^-$ and set $k=T+2-g\ge2$. Move
+the remaining bank $\md^k$ across $x$ by the legal operations
+\[
+ \md^k\mo^{q-p}\mg^h\mo^p\ \longrightarrow\
+ \mo^{q-p}\mg^{h-1}\md_s\mg\mo^p\md^{k-1}.
+\]
+First, cross the initial $q-p$ vacancies with all $k$ right particles (the preceding particle is
+$\md$, and the vacancy run ends before a left particle). Second, bring the $h$ letters $\mg$
+successively left through the bank by $kh$ adjacent $\md\mg\to\mg\md$ flips (each creates at most
+the packed bond inside the pair). Third, in $\mg^h\md^k\mo^p$, keep the first right particle
+$\md_s$ fixed and move the $p$ vacancies left through the other $k-1$ right particles (the nearest
+preceding particle at the accumulating vacancies is a right particle). Finally, flip the last $\mg\md_s$ back
+to $\md_s\mg$: the new bond is packed on its left ($h\ge2$) and has gap $p$ on its right
+($k-1\ge1$). The suffix $\md^eH$ stays fixed. This costs $k(q-p)+kh+(k-1)p+1=(T-g)s+2s-p+1$.
+
+It remains to transform the local source core into the target core:
+\[
+ J^-\md^g\mo^{q-p}\mg^{h-1}\md_s\mg\
+       \longrightarrow\ M_i\,\mg\md^3 .
+\]
+In both words the following letters are $\mo^p\md\,\md^{T'}H$, since $k-1+e=T'+1$. Use its first
+$\mo^p\md$ as right protection, and the last $\mg\mo^p$ of $P$ as left protection if $P$ is
+nonempty. Both cores begin and end with particles, contain a contact, and have $h+1,q,g+3$ copies
+of $\mg,\mo,\md$, respectively. In ambient distance, first put the source core into the form
+$\md^g\pi(M_i)\mg\md^3$, with $\pi$ deleting $\md$: moving its three exceptional right particles
+and the spare $\mg$ costs $O(N_i)$, the $g$ designated right particles start with at most $p+1$
+passive letters before them, and reordering the remaining passives costs at most $hq$. From that
+form, the exact ambient cost is $gs-I(M_i)$. Since the core has a bounded passive population and
+length $O_p(N_i)$, Lemma~\ref{fg:collar} yields a protected path of cost $gs-I(M_i)+O_p(N_i)$. The
+result is $M_i J\md^{T'}H$, as required; this covers $g=T$, $g=0$, $e=0$, and $q=p$.
+
+\subsection*{Dependence of \texorpdfstring{$C_p$}{C\_p} on \texorpdfstring{$p$}{p} in Theorem~\ref{fg:pair} (sketch)}
+We sketch why one may take $C_p=C(p+1)^3$ in Theorem~\ref{fg:pair}, with $C$ absolute. This
+explicit form is not used elsewhere, and we do not give full details. Set $\kappa=p+1$. The
+end-access lemma costs $O(\kappa n)$, Corollary~\ref{cor:improved-parking} gives excess
+$O(\kappa(1+\min(a,c))n)$, and Corollary~\ref{cor:few-holes} gives excess at most
+$bm+O(\kappa n)$. Hence, in \emph{any} local core of length $N$ with one population
+at most an absolute multiple of $\kappa$, the excess is $O(\kappa^2 N)$. The end demand, the
+number of extractions, and each packet size are $O(\kappa)$. In each stock scan and in cell
+preparation, the core length is at most the raw part length plus $O(\kappa)$, and its ambient
+rearrangement costs $O(\kappa N)$ (only $O(\kappa)$ letters are distinguished, and cleaning costs
+at most $N$). Since there are at most $n+1$ disjoint raw parts per scan, their augmented lengths
+sum to $O(\kappa n)$ for $n\ge1$; all such scans and the $O(\kappa)$ end extractions therefore
+cost $O(\kappa^3n)$ in total. In the transport itself, the short-window and finishing cores have
+length $O(N_i+\kappa)$ with the same population bound. The passive sort costs at most
+$hq=O(\kappa s)$, moving exceptional letters costs $O(\kappa(N_i+\kappa))$, protected ends
+multiply only the local excess by a constant and add $4N$, and the bank's remaining explicit error
+is $O(s+\kappa)$. Thus the summed excess over the three legs is $O(\kappa^3n)$, and the reduction
+and small-supply case satisfy the same bound.
+
+\section{Distances when gap one is allowed}\label{app:gap-one}
+\begin{proposition}\label{prop:metric-low}
+Suppose that $0,1\in A$, and call a word low if every bond has gap in $B_0$. The induced graph on
+low words has diameter $bm+ac$, and every word in $\cM$ is within distance $\eta=6b+m+1$ of a low
+word. Consequently,
+\[
+ \operatorname{diam}\cM\le bm+ac+2\eta\le bm+ac+12n\qquad(ac>0).
+\]
+If $A=B_0$, the diameter is exactly $bm+ac$ for every content.
+\end{proposition}
+\begin{proof}
+Let $U=\mo^b\mg^a\md^c$ and $V=\md^c\mg^a\mo^b$. For a low word $z$ with skeleton $x$,
+Proposition~\ref{prop:slides} moves all vacancies to the front, or to the back, along a shortest
+slide path, because there is only one compartment when $B_0$ contains $0,1$. If the packed
+skeleton is then sorted toward that of $U$ or $V$, respectively, the slides and flips realize
+exactly the corresponding ambient inversions, and every intermediate word is low. Moreover,
+$d_\emptyset(z,U)+d_\emptyset(z,V)=bm+ac$, because $U,V$ reverse every pair of unlike letters. For
+any two low words, the two routes via $U,V$ have combined length $2(bm+ac)$; thus the shorter
+route has length at most $bm+ac$, and $U,V$ attain this bound.
+
+For the second assertion, start with a contact $\mg\md$ supplied by
+Lemma~\ref{lem:metric-contact} and mark its $\md$. We scan the particles to the right as follows.
+If the next particle is $\md$, transfer the mark to it without making a move. If it is $\mg$
+across $t$ vacancies, move the marked $\md$ right to meet it. When the predecessor of the mark is
+$\md$ or is absent, this takes $t$ slides. In the remaining case, the predecessor is an adjacent
+$\mg$; this holds initially and after each flip, whereas a transfer of the mark gives it
+predecessor $\md$. Move $\mg\md$ to the right one site at a time, advancing $\md$ first and then
+$\mg$: only gaps zero and one occur at this bond, while the gap before $\mg$ and the gap after
+$\md$ are free. Then flip $\md\mg\to\mg\md$ and keep the mark on that same $\md$. This scan uses
+at most $a$ flips and $2b$ slides, since each vacancy traversed is left behind the mark, which
+never moves left. Every $\mg$ originally to the right of the contact is crossed, destroying its
+former bond if it has one; slides preserve bands, and these flips create only a zero bond.
+
+Now take the contact from the last flip, or the initial contact if no flip occurs; it persists
+through the remaining transfers of the mark. Any surviving high bond lies to its left, since every
+such bond is already present initially and lies to the left of the initial contact. Applying
+$\sigma$, scanning from this contact, and reflecting back destroys the surviving high bonds
+without creating any new ones, at a cost of at most $c$ flips and $2b$ slides. The initial contact
+and both scans cost at most $\eta$, so joining two words through their low representatives yields
+the displayed bound. When $ac=0$, the binary graph has diameter $bm$; when $A=B_0$ and $1\in A$,
+every admissible word is low.
+\end{proof}
+For the remainder of this section, we use the auxiliary admissible set $A_*=\{0,1\}$. For any
+unrestricted word $u$, let $C_R(u)$ be obtained by moving every mark at an east--north corner one
+step north, immediately past the following $\md$, so that all bond gaps become zero; let $C_L$ be
+the reflected construction, moving each such mark one step west immediately before $\mg$. On any
+fixed skeleton, any two $A_*$-admissible words are joined by a slide path whose length equals their
+ambient distance (Proposition~\ref{prop:slides}), since $A_*$ is a single band and hence no bond is
+tight. Hence any
+assignment of marks between two such placements bounds the slide cost by the sum of their travel
+distances along the skeleton, and matching them in order minimizes this sum, as follows by
+uncrossing two reversed assignments on a line.
+
+\begin{lemma}[One batch per separating particle]\label{lem:metric-batch}
+If deleting $\md$ from $u,v$ yields the same word, then there is an $A_*$-admissible path from
+$C_R(u)$ to $C_R(v)$ of length at most $D(u,v)+8b$ that uses precisely $f(x,y)$ flips. The
+reflected assertion holds for deletion of $\mg$ and $C_L$.
+\end{lemma}
+\begin{proof}
+In the unrestricted construction, each vacancy keeps its column. View the columns $0,\ldots,a$ as
+bins of letters $\md$. Across each divider $\mg_i$, transfer the net number $|h_i(y)-h_i(x)|$ to
+its destination in a single batch (to the left if $h_i$ increases). The oriented edges of nonzero
+flow form an acyclic graph on a path. Process its vertices in topological order, sending each
+outgoing batch in full: at every vertex, the initial stock plus all incoming stock equals the
+final stock plus all outgoing stock, so every transfer is possible. On the skeleton, each transfer
+interchanges $\mg_i$ with a run of exactly that many letters $\md$ adjacent to it (the lowest ones
+of column $i$ for a transfer to the left, and the highest ones of column $i-1$ for a transfer to
+the right), using $f(x,y)$ flips in all.
+
+At each batch boundary, place every ideal mark at its target ordinate $r'$ clamped to its current
+column interval $I$, starting by sliding from the source ordinates to these positions. Each
+boundary $h_i$ moves monotonically to its final value. If the initial interval lies below $r'$,
+its lower boundary never exceeds $r'$ and its upper boundary moves upward until the target is
+reached; the reversed inequalities apply above $r'$, and an interval initially containing $r'$
+continues to contain it. Hence the initial adjustment and all subsequent changes of the ideal
+ordinate sum to exactly $|r-r'|$ per mark. At the actual checkpoints we apply $C_R$; on a fixed
+column this is either the identity or clamping from below at $h_l+1$ when $l>0$ and $h_l<h_{l+1}$,
+so it does not increase the initial slide cost.
+
+For a single batch, the column intervals before and after are nested in each incident column,
+since only one boundary changes. Stage each ideal mark clamped to the smaller interval. This point
+is one of the two checkpoints and belongs to both skeletons, outside the interior of the run being
+interchanged: indeed, the common part of the left column ends at the lower height of the moving
+east step, and the common part of the right column starts at its higher height. Marks in all other
+columns remain at their ordinary cleaned positions.
+
+The following placements are safe throughout the batch. At its left external cut, park one step to
+the left if the preceding particle is $\mg$, and otherwise keep the cut; at its right external
+cut, park one step to the right if the following particle is $\md$, and otherwise keep the cut.
+Each displaced mark then lies in a free gap, because it lies immediately before a fixed $\mg$ or
+immediately after a fixed $\md$. At every other staging cut, apply $C_R$ as usual; if this rule places a mark
+on the left external cut, it lies after a fixed $\md$ there. Since no mark lies inside the moving
+run and its internal gaps remain zero throughout, all flips of the batch can be performed
+consecutively.
+
+Finally, join the cleaned endpoints of the batch to its two parked placements using the
+fixed-skeleton slide formula. For an incident mark, the extra distance on either side is at most
+two, since cleaning the checkpoint and parking the staging point each displace it by at most one
+edge, while the intervening ideal distances on the two sides sum to the change in its clamped
+ordinate. All other marks stay fixed. Because each original column is incident to at most two
+batches, this contributes at most $8b$ extra slides in total. Reflection reverses the word and
+interchanges the species, preserving the forbidden factors.
+\end{proof}
+
+\begin{theorem}\label{thm:gap-one-counts}
+For $A_*=\{0,1\}$, any two admissible words $u,v$ of the same content,
+with skeletons $x,y$, can be joined using exactly
+$f(x,y)$ flips and at most $D(u,v)-f(x,y)+20b$ slides. The same counts hold for any two low words
+whenever $0,1\in A$. For arbitrary words of the main component in that case,
+\[
+ d_K(u,v)\le D(u,v)+44n \qquad (u,v\in\cM).
+\]
+\end{theorem}
+\begin{proof}
+In the factorization of Lemma~\ref{lem:metric-median}, join $u$ to $C_R(u)$ and $C_L(v)$ to $v$ at
+cost at most $b$ each, and apply Lemma~\ref{lem:metric-batch} on the two outer legs. On the middle skeleton, join $C_R(z_1)$ to $C_L(z_2)$
+in at most $D(z_1,z_2)+2b$ slides by the ambient triangle inequality and the slide formula. Since
+the three ambient terms sum to $D(u,v)$ and the two flip counts sum to $f(x,y)$, this proves the
+first assertion, including for empty species and $b=0$. For two low endpoints, the initial and
+final cleanings also cost at most $b$ each in the original graph: every affected bond decreases
+through $B_0$, with the displaced vacancies moving to a free neighboring gap, while all other
+steps use $A_*$ alone.
+
+For the remaining assertion, apply the two scans from Proposition~\ref{prop:metric-low}. They
+leave only zero bond gaps: each original bond to the right of the starting contact is destroyed
+when its $\mg$ is crossed, new bonds start at zero, translating a contact restores its zero gap,
+and the reflected scan destroys all bonds remaining on the left. Thus, when $ac>0$, each endpoint
+has an $A_*$-admissible representative at distance at most $\eta=6b+m+1$. Joining these
+representatives by the first assertion and applying the ambient triangle inequality yields a total
+excess of at most $4\eta+20b$, which is at most $44n$. Binary contents are unrestricted.
+\end{proof}
+
+\par\endgroup
+
+\section{Computer checks}\label{sec:comp}
+\emph{Finite checks.}
+All verification scripts and the Lean~4 project described below are included in the supplementary archive.
+The supplementary program \texttt{table.cpp} builds the component of $m_0$
+directly from swaps, using no classification oracle. Breadth-first searches with
+up to $64$ sources in parallel give the graph distances. Stable occurrence
+labels encode the order of each unlike pair by one bit, so a bitwise
+comparison gives the ambient distance independently. The computation
+reproduced all entries of Table~\ref{tab:dist}, with $3\,652\,948\,863$
+unordered pairs at length $12$ alone.
+
+The program \texttt{verify.py} checks $404$ parameter choices for the
+distance formulas in Sections~\ref{sec:orders} and~\ref{sec:dist-open}.
+The supply hypothesis of Lemma~\ref{fg:stocks} requires $n\ge10p+54$.
+The small graphs therefore do not test this construction. A separate check
+replays $700$ bank passages from Appendix~\ref{app:preparation} with
+$p=2,\ldots,5$ inside longer words and tests all $31\,500$ swaps.
+For $A=\{0,2,3\}$, \texttt{transport.py} connects the prepared endpoints
+in the three-cell example of Lemma~\ref{fg:transport} and in a vacancy analog.
+The two traces on words of length $81$ take $186$ and $48$ swaps, respectively.
+They use search for some local paths and do not test preparation or the
+general cost bound. None of these finite tests is used as a proof.
+
+
+\emph{Lean formalization.}
+The accompanying Lean project (version~0.18.0) formalizes the statements
+of all 27 numbered theorems, propositions, lemmas, and corollaries in this
+paper and the distance formulas in Remark~\ref{rem:exact}.
+For Lemma~\ref{lem:metric-batch}, the formal statement makes explicit that
+$u$ and $v$ have the same content, as required for $D(u,v)$.
+The theorem map links each result to its Lean declarations and notes
+where the proofs differ.
+
+OpenAI's Codex helped write, extend, and debug the Lean proofs.
+Anthropic's Claude helped develop earlier proofs and the verification script.
+The proofs were checked with Lean~4.24.0 and Mathlib~v4.24.0.
+The project includes build instructions and an axiom report for each theorem.
+
+\section*{Declaration of generative AI use}
+The author used AI tools to develop results, constructions, and proofs
+in Sections~\ref{sec:packing}--\ref{sec:dist-open} and
+Appendices~\ref{app:parking}--\ref{app:gap-one}, draft the manuscript,
+and run computational checks. OpenAI's Codex assisted with
+Proposition~\ref{prop:four}, proof review, revision, and testing.
+Codex and Anthropic's Claude also assisted with auditing the results and with the Lean formalization described above. Google's Gemini assisted with English editing.
+The author takes full responsibility for the paper.
+
+\raggedbottom
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}
