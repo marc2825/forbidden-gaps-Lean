@@ -1,0 +1,10 @@
+.lake/
+*.olean
+*.ilean
+*.trace
+*.log
+__pycache__/
+.DS_Store
+
+local.txt
+.lake-workspace/

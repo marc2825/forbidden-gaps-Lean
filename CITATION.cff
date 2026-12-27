@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this software and the associated manuscripts when using these proofs."
+type: software
+title: "Forbidden gaps in words under adjacent transpositions — proofs in Lean 4"
+version: "0.19.0"
+authors:
+  - family-names: "Kono"
+    given-names: "Masahiro"
+    affiliation: "The University of Tokyo"
+abstract: "Lean 4 proofs for the cumulative project for Papers I and II. The project covers the statements of the 22 numbered results of Paper I and the three additional propositions in its extended version. It also covers the 27 numbered results of Paper II."
+keywords:
+  - Lean 4
+  - Mathlib
+  - combinatorics on words
+  - reconfiguration
+  - adjacent transpositions
